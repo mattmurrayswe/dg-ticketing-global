@@ -149,6 +149,22 @@ export const createNewEvent = async (payload: any, authToken?: string | null) =>
   return resp.data;
 };
 
+export const uploadEventBanner = async (
+  file: File,
+  authToken?: string | null
+): Promise<{ status: string; banner_url: string }> => {
+  const token = authToken ?? localStorage.getItem('dg_organizer_token');
+  const formData = new FormData();
+  formData.append('file', file);
+  const resp = await api.post('/organizer/events/upload-banner', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+  return resp.data;
+};
+
 export const getOrganizerDashboard = async () => {
   const token = localStorage.getItem('dg_organizer_token');
   const resp = await api.get('/organizer/dashboard', {

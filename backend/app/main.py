@@ -1,7 +1,9 @@
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from app.db.database import init_db
-from app.routers import events, checkout, coupons, organizer, webhooks
+from app.routers import events, checkout, coupons, organizer, webhooks, notifications
 
 app = FastAPI(
     title="Digital Garage Car Meet Ticketing API",
@@ -34,9 +36,14 @@ def health_check():
     }
 
 
+UPLOADS_DIR = Path(__file__).resolve().parent / "uploads"
+UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/api/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
+
 # Include Routers
 app.include_router(events.router)
 app.include_router(checkout.router)
 app.include_router(coupons.router)
 app.include_router(organizer.router)
 app.include_router(webhooks.router)
+app.include_router(notifications.router)

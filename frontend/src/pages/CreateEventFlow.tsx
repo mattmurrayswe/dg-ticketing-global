@@ -13,10 +13,16 @@ import {
   Plus,
   Share2,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Language } from '../i18n/translations';
-import { createNewEvent, organizerLogin, organizerSignup } from '../services/api';
+import {
+  createNewEvent,
+  organizerLogin,
+  organizerSignup,
+  uploadEventBanner,
+} from '../services/api';
 
 interface CreateEventFlowProps {
   currentLang: Language;
@@ -81,8 +87,17 @@ interface FlowCopy {
   eventLocationError: string;
   eventCityLabel: string;
   eventCityError: string;
+  eventCurrencyLabel: string;
+  currencyBrOption: string;
+  currencyUsdOption: string;
+  currencyEurOption: string;
   eventBannerLabel: string;
   eventBannerError: string;
+  uploadBannerBtn: string;
+  uploadingBanner: string;
+  changeBanner: string;
+  removeBanner: string;
+  bannerHint: string;
   eventDescLabel: string;
   legendTiers: string;
   addTier: string;
@@ -90,6 +105,8 @@ interface FlowCopy {
   tierNameLabel: string;
   tierNameError: string;
   tierPriceBrl: string;
+  tierPriceUsd: string;
+  tierPriceEur: string;
   tierQty: string;
   tierRequiresCar: string;
   backBtn: string;
@@ -158,8 +175,17 @@ const copyByLang: Record<Language, FlowCopy> = {
     eventLocationError: 'Informe o local do evento.',
     eventCityLabel: 'Cidade / Estado *',
     eventCityError: 'Informe a cidade e o estado.',
-    eventBannerLabel: 'URL da Imagem de Banner (opcional)',
-    eventBannerError: 'Informe uma URL válida começando com https:// ou http://.',
+    eventCurrencyLabel: 'País & Moeda Padrão *',
+    currencyBrOption: 'Brasil — R$ BRL (PIX & Cartão)',
+    currencyUsdOption: 'Internacional — $ USD (Stripe)',
+    currencyEurOption: 'Europa — € EUR (Stripe)',
+    eventBannerLabel: 'Imagem de Banner (opcional)',
+    eventBannerError: 'Não foi possível enviar a imagem. Tente outro arquivo.',
+    uploadBannerBtn: 'Enviar imagem do banner',
+    uploadingBanner: 'Enviando imagem...',
+    changeBanner: 'Trocar imagem',
+    removeBanner: 'Remover',
+    bannerHint: 'JPG, PNG, WEBP ou SVG (máx. 10 MB)',
     eventDescLabel: 'Descrição do Evento (opcional)',
     legendTiers: 'Ingressos & Lotes',
     addTier: 'Adicionar lote',
@@ -167,6 +193,8 @@ const copyByLang: Record<Language, FlowCopy> = {
     tierNameLabel: 'Nome do Ingresso *',
     tierNameError: 'Informe o nome do ingresso.',
     tierPriceBrl: 'Valor (R$) *',
+    tierPriceUsd: 'Valor ($ USD) *',
+    tierPriceEur: 'Valor (€ EUR) *',
     tierQty: 'Vagas *',
     tierRequiresCar: 'Exige cadastro do veículo (Expositor)',
     backBtn: 'Voltar',
@@ -233,8 +261,17 @@ const copyByLang: Record<Language, FlowCopy> = {
     eventLocationError: 'Enter the event venue.',
     eventCityLabel: 'City / State *',
     eventCityError: 'Enter the city and state.',
-    eventBannerLabel: 'Banner Image URL (optional)',
-    eventBannerError: 'Enter a valid URL starting with https:// or http://.',
+    eventCurrencyLabel: 'Country & Default Currency *',
+    currencyBrOption: 'Brazil — R$ BRL (PIX & Card)',
+    currencyUsdOption: 'International — $ USD (Stripe)',
+    currencyEurOption: 'Europe — € EUR (Stripe)',
+    eventBannerLabel: 'Banner Image (optional)',
+    eventBannerError: 'Could not upload the image. Try another file.',
+    uploadBannerBtn: 'Upload banner image',
+    uploadingBanner: 'Uploading image...',
+    changeBanner: 'Change image',
+    removeBanner: 'Remove',
+    bannerHint: 'JPG, PNG, WEBP or SVG (max 10 MB)',
     eventDescLabel: 'Event Description (optional)',
     legendTiers: 'Tickets & Tiers',
     addTier: 'Add tier',
@@ -242,6 +279,8 @@ const copyByLang: Record<Language, FlowCopy> = {
     tierNameLabel: 'Ticket Name *',
     tierNameError: 'Enter the ticket name.',
     tierPriceBrl: 'Price (R$) *',
+    tierPriceUsd: 'Price ($ USD) *',
+    tierPriceEur: 'Price (€ EUR) *',
     tierQty: 'Capacity *',
     tierRequiresCar: 'Require vehicle registration (Exhibitor)',
     backBtn: 'Back',
@@ -308,8 +347,17 @@ const copyByLang: Record<Language, FlowCopy> = {
     eventLocationError: 'Inserisci il luogo dell’evento.',
     eventCityLabel: 'Città / Provincia *',
     eventCityError: 'Inserisci città e provincia.',
-    eventBannerLabel: 'URL Immagine Banner (opzionale)',
-    eventBannerError: 'Inserisci un URL valido (https:// o http://).',
+    eventCurrencyLabel: 'Paese e Valuta Predefinita *',
+    currencyBrOption: 'Brasile — R$ BRL (PIX & Carta)',
+    currencyUsdOption: 'Internazionale — $ USD (Stripe)',
+    currencyEurOption: 'Europa — € EUR (Stripe)',
+    eventBannerLabel: 'Immagine Banner (opzionale)',
+    eventBannerError: 'Impossibile caricare l’immagine. Prova un altro file.',
+    uploadBannerBtn: 'Carica immagine banner',
+    uploadingBanner: 'Caricamento immagine...',
+    changeBanner: 'Cambia immagine',
+    removeBanner: 'Rimuovi',
+    bannerHint: 'JPG, PNG, WEBP o SVG (max 10 MB)',
     eventDescLabel: 'Descrizione Evento (opzionale)',
     legendTiers: 'Biglietti e Lotti',
     addTier: 'Aggiungi lotto',
@@ -317,6 +365,8 @@ const copyByLang: Record<Language, FlowCopy> = {
     tierNameLabel: 'Nome Biglietto *',
     tierNameError: 'Inserisci il nome del biglietto.',
     tierPriceBrl: 'Prezzo (R$) *',
+    tierPriceUsd: 'Prezzo ($ USD) *',
+    tierPriceEur: 'Prezzo (€ EUR) *',
     tierQty: 'Posti *',
     tierRequiresCar: 'Richiede dati veicolo (Espositore)',
     backBtn: 'Indietro',
@@ -629,7 +679,11 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
   const [eventTime, setEventTime] = useState('14:00');
   const [location, setLocation] = useState('');
   const [city, setCity] = useState('');
+  const [eventCountry, setEventCountry] = useState<'BR' | 'US' | 'EU'>('BR');
   const [bannerUrl, setBannerUrl] = useState('');
+  const [bannerUploading, setBannerUploading] = useState(false);
+  const [bannerError, setBannerError] = useState<string | null>(null);
+  const bannerInputRef = useRef<HTMLInputElement>(null);
   const [description, setDescription] = useState('');
   const [tiers, setTiers] = useState<TierDraft[]>(() =>
     DEFAULT_TIERS.map((tier) => ({ ...tier }))
@@ -741,6 +795,26 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
     );
   };
 
+  const handleBannerFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBannerError(null);
+    setBannerUploading(true);
+    try {
+      const res = await uploadEventBanner(file, token);
+      if (res.banner_url) {
+        setBannerUrl(res.banner_url);
+      }
+    } catch (err: any) {
+      setBannerError(err?.response?.data?.detail || c.eventBannerError);
+    } finally {
+      setBannerUploading(false);
+      e.target.value = '';
+    }
+  };
+
   const handleEventSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setEventError(null);
@@ -749,13 +823,23 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
     try {
       const formattedDate = `${eventDate} ${eventTime} BRT`;
       const formattedTiers = tiers.map((tier) => {
-        const brl = Math.max(0, Number(tier.price_brl) || 0);
+        const rawAmount = Math.max(0, Number(tier.price_brl) || 0);
+        const brl =
+          eventCountry === 'US'
+            ? Number((rawAmount * 5).toFixed(2))
+            : eventCountry === 'EU'
+              ? Number((rawAmount * 5.5).toFixed(2))
+              : rawAmount;
+        const usd =
+          eventCountry === 'US' ? rawAmount : Number((brl / 5).toFixed(2));
+        const eur =
+          eventCountry === 'EU' ? rawAmount : Number((brl / 5.5).toFixed(2));
         return {
           name: tier.name,
           badge: tier.requires_car_specs ? 'epic' : 'uncommon',
           price_brl: brl,
-          price_usd: Number((brl / 5).toFixed(2)),
-          price_eur: Number((brl / 5.5).toFixed(2)),
+          price_usd: usd,
+          price_eur: eur,
           quantity_total: Math.max(1, Number(tier.quantity_total) || 1),
           requires_car_specs: tier.requires_car_specs,
           perks: tier.requires_car_specs
@@ -770,6 +854,7 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
           date: formattedDate,
           location,
           city,
+          country: eventCountry,
           banner_url: bannerUrl || undefined,
           description: description || undefined,
           tiers: formattedTiers,
@@ -1393,40 +1478,103 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
 
                     <div className="dg-field space-y-1.5">
                       <label
+                        htmlFor={`${uid}-event-country`}
+                        className="block text-xs font-bold text-zinc-200"
+                      >
+                        {c.eventCurrencyLabel}
+                      </label>
+                      <select
+                        id={`${uid}-event-country`}
+                        name="country"
+                        value={eventCountry}
+                        onChange={(e) =>
+                          setEventCountry(e.target.value as 'BR' | 'US' | 'EU')
+                        }
+                        className="dg-select"
+                      >
+                        <option value="BR">{c.currencyBrOption}</option>
+                        <option value="US">{c.currencyUsdOption}</option>
+                        <option value="EU">{c.currencyEurOption}</option>
+                      </select>
+                    </div>
+
+                    <div className="dg-field space-y-1.5">
+                      <label
                         htmlFor={`${uid}-event-banner`}
                         className="block text-xs font-bold text-zinc-200"
                       >
                         {c.eventBannerLabel}
                       </label>
                       <input
+                        ref={bannerInputRef}
                         id={`${uid}-event-banner`}
-                        name="banner_url"
-                        type="url"
-                        spellCheck={false}
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        enterKeyHint="next"
-                        value={bannerUrl}
-                        onChange={(e) => setBannerUrl(e.target.value)}
-                        placeholder="https://..."
-                        data-error={`${uid}-event-banner-error`}
-                        className={inputClass}
+                        name="banner_file"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleBannerFileChange}
+                        className="sr-only"
                       />
-                      <div
-                        id={`${uid}-event-banner-error`}
-                        className="dg-error-msg items-center gap-1.5 text-xs text-red-400"
-                      >
-                        <AlertCircle
-                          className="w-3.5 h-3.5 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>
-                          <span className="visually-hidden">
-                            {c.errorPrefix}:{' '}
+                      {bannerUrl ? (
+                        <div className="rounded-md border border-[#262a36] bg-[#0b0d12]/90 p-3 flex items-center gap-4">
+                          <img
+                            src={bannerUrl}
+                            alt=""
+                            className="w-24 h-14 rounded object-cover border border-[#1e222e] bg-[#08090b] shrink-0"
+                          />
+                          <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+                            <button
+                              type="button"
+                              disabled={bannerUploading}
+                              onClick={() => bannerInputRef.current?.click()}
+                              className="px-3 py-1.5 rounded border border-[#262a36] hover:border-white/40 bg-[#0f1117] text-xs font-semibold text-zinc-200 hover:text-white transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                            >
+                              {bannerUploading ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                              ) : (
+                                <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                              )}
+                              <span>{bannerUploading ? c.uploadingBanner : c.changeBanner}</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={bannerUploading}
+                              onClick={() => {
+                                setBannerUrl('');
+                                setBannerError(null);
+                              }}
+                              className="px-3 py-1.5 rounded border border-[#262a36] hover:border-red-400/50 bg-[#0f1117] text-xs font-semibold text-zinc-400 hover:text-red-300 transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>{c.removeBanner}</span>
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={bannerUploading}
+                          onClick={() => bannerInputRef.current?.click()}
+                          className="w-full rounded-md border border-dashed border-[#262a36] hover:border-white/40 bg-[#0b0d12]/90 px-4 py-4 text-left transition flex items-center justify-between gap-3 cursor-pointer disabled:opacity-50"
+                        >
+                          <span className="inline-flex items-center gap-2.5 text-xs font-semibold text-zinc-200">
+                            {bannerUploading ? (
+                              <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" aria-hidden="true" />
+                            ) : (
+                              <Upload className="w-4 h-4 text-zinc-300 shrink-0" aria-hidden="true" />
+                            )}
+                            <span>{bannerUploading ? c.uploadingBanner : c.uploadBannerBtn}</span>
                           </span>
-                          {c.eventBannerError}
-                        </span>
-                      </div>
+                          <span className="text-[11px] font-mono text-zinc-400">
+                            {c.bannerHint}
+                          </span>
+                        </button>
+                      )}
+                      {bannerError && (
+                        <div className="flex items-center gap-1.5 text-xs text-red-400">
+                          <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>{bannerError}</span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="dg-field space-y-1.5">
@@ -1512,7 +1660,11 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
                                 htmlFor={`${uid}-tier-brl-${idx}`}
                                 className="block text-[11px] font-bold text-zinc-400"
                               >
-                                {c.tierPriceBrl}
+                                {eventCountry === 'US'
+                                  ? c.tierPriceUsd
+                                  : eventCountry === 'EU'
+                                    ? c.tierPriceEur
+                                    : c.tierPriceBrl}
                               </label>
                               <input
                                 id={`${uid}-tier-brl-${idx}`}

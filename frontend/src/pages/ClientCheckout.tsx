@@ -505,7 +505,8 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
   const [copiedPix, setCopiedPix] = useState(false);
 
   const isBrazilian = isBrazilianEventClient(selectedEvent);
-  const activeGateway: 'infinitepay' | 'stripe' = isBrazilian ? 'infinitepay' : 'stripe';
+  const isUsingBrl = currency === 'BRL';
+  const activeGateway: 'infinitepay' | 'stripe' = isUsingBrl ? 'infinitepay' : 'stripe';
 
   usePostInteractionValidation(
     formRef,
@@ -620,8 +621,8 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
 
     setLoading(true);
     try {
-      const effectiveMethod = isBrazilian ? paymentMethod : 'credit_card';
-      const effectiveCurrency = isBrazilian ? 'BRL' : currency;
+      const effectiveMethod = isUsingBrl ? paymentMethod : 'credit_card';
+      const effectiveCurrency = currency;
 
       const res = await createCheckout({
         event_id: selectedEvent.id,
@@ -629,7 +630,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
         buyer_name: name.trim(),
         buyer_email: email.trim(),
         buyer_phone: phone.trim(),
-        cpf_cnpj: isBrazilian && cpf.trim() ? cpf.trim() : undefined,
+        cpf_cnpj: isUsingBrl && cpf.trim() ? cpf.trim() : undefined,
         car_make: selectedTier.requires_car_specs ? make.trim() : undefined,
         car_model: selectedTier.requires_car_specs ? model.trim() : undefined,
         car_year: selectedTier.requires_car_specs && year.trim() ? year.trim() : undefined,
@@ -645,7 +646,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
 
       const checkoutUrl: string | undefined = res?.payment_details?.checkout_url;
       const hasInlinePixQr = Boolean(
-        isBrazilian &&
+        isUsingBrl &&
           effectiveMethod === 'pix' &&
           (res?.payment_details?.pix_qr_code_base64 || res?.payment_details?.pix_copy_paste)
       );
@@ -702,7 +703,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
   const secondaryMonoBtnClass =
     'border border-[#1e222e] hover:border-white/30 rounded-md px-4 py-2.5 text-xs font-bold bg-[#0f1117] hover:bg-[#151720] text-zinc-200 hover:text-white transition inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white min-h-[44px]';
 
-  const payButtonLabel = isBrazilian
+  const payButtonLabel = isUsingBrl
     ? paymentMethod === 'pix'
       ? `${c.payPixCta} · ${formatMoney(totalDisplay, 'BRL')}`
       : `${c.payInfiniteCardCta} · ${formatMoney(totalDisplay, 'BRL')}`
@@ -729,12 +730,12 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
 
             {selectedEvent && (
               <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#08090b] border border-[#262a36] text-[11px] font-exo font-bold uppercase tracking-wider text-zinc-200">
-                {isBrazilian ? (
+                {isUsingBrl ? (
                   <Lock className="w-3.5 h-3.5 text-zinc-300" aria-hidden="true" />
                 ) : (
                   <Globe className="w-3.5 h-3.5 text-zinc-300" aria-hidden="true" />
                 )}
-                <span>{isBrazilian ? c.brGatewayBadge : c.intlGatewayBadge}</span>
+                <span>{isUsingBrl ? c.brGatewayBadge : c.intlGatewayBadge}</span>
               </span>
             )}
           </div>
@@ -887,34 +888,33 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                     <span>{c.step1Title}</span>
                   </legend>
 
-                  {/* Currency Display: Locked BRL for Brazilian InfinitePay events; USD/EUR switcher for International Stripe events */}
-                  {isBrazilian ? (
-                    <span className="px-2.5 py-1 rounded-md bg-[#08090b] border border-[#262a36] text-[11px] font-mono text-zinc-300">
-                      Moeda Oficial: R$ BRL
-                    </span>
-                  ) : (
-                    <div
-                      role="group"
-                      aria-label="Currency"
-                      className="inline-flex p-0.5 rounded-md bg-[#08090b] border border-[#262a36]"
-                    >
-                      {(['EUR', 'USD'] as const).map((cur) => (
-                        <button
-                          key={cur}
-                          type="button"
-                          onClick={() => setCurrency(cur)}
-                          aria-pressed={currency === cur}
-                          className={`px-3 py-1 rounded text-xs font-mono font-bold transition cursor-pointer ${
-                            currency === cur
-                              ? 'bg-white text-[#08090b]'
-                              : 'text-zinc-400 hover:text-white'
-                          }`}
-                        >
-                          {cur === 'EUR' ? '€ EUR' : '$ USD'}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  {/* Currency Selector: BRL (InfinitePay) always available alongside EUR / USD (Stripe) */}
+                  <div
+                    role="group"
+                    aria-label="Currency"
+                    className="inline-flex p-0.5 rounded-md bg-[#08090b] border border-[#262a36]"
+                  >
+                    {(['BRL', 'EUR', 'USD'] as const).map((cur) => (
+                      <button
+                        key={cur}
+                        type="button"
+                        onClick={() => {
+                          setCurrency(cur);
+                          if (cur !== 'BRL') {
+                            setPaymentMethod('credit_card');
+                          }
+                        }}
+                        aria-pressed={currency === cur}
+                        className={`px-3 py-1 rounded text-xs font-mono font-bold transition cursor-pointer ${
+                          currency === cur
+                            ? 'bg-white text-[#08090b]'
+                            : 'text-zinc-400 hover:text-white'
+                        }`}
+                      >
+                        {cur === 'BRL' ? 'R$ BRL' : cur === 'EUR' ? '€ EUR' : '$ USD'}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="space-y-3">
@@ -1228,10 +1228,10 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                       inputMode="tel"
                       required
                       minLength={8}
-                      enterKeyHint={isBrazilian ? 'next' : 'done'}
+                      enterKeyHint={isUsingBrl ? 'next' : 'done'}
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder={isBrazilian ? '+55 (41) 99999-9999' : '+39 02 1234 5678'}
+                      placeholder={isUsingBrl ? '+55 (41) 99999-9999' : '+39 02 1234 5678'}
                       data-error={`${uid}-buyer-phone-err`}
                       className={inputClass}
                     />
@@ -1245,7 +1245,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                   </div>
                 </div>
 
-                {isBrazilian && (
+                {isUsingBrl && (
                   <div className="space-y-1.5">
                     <label
                       htmlFor={`${uid}-buyer-cpf`}
@@ -1295,10 +1295,10 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                 </div>
 
                 <p className="text-xs text-zinc-400">
-                  {isBrazilian ? c.brPaymentLead : c.intlPaymentLead}
+                  {isUsingBrl ? c.brPaymentLead : c.intlPaymentLead}
                 </p>
 
-                {isBrazilian ? (
+                {isUsingBrl ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     {/* Option 1: PIX via InfinitePay */}
                     <div className="relative">
@@ -1425,7 +1425,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
 
                   <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#08090b] border border-[#262a36] text-[10px] font-exo text-zinc-200 font-bold uppercase tracking-wider mb-2.5">
                     <span>
-                      {isBrazilian ? c.passPreviewBadgeBr : c.passPreviewBadgeIntl}
+                      {isUsingBrl ? c.passPreviewBadgeBr : c.passPreviewBadgeIntl}
                     </span>
                   </div>
 
@@ -1572,11 +1572,11 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                     <span className="text-[11px] font-mono text-zinc-400 inline-flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-zinc-300 shrink-0" aria-hidden="true" />
                       <span>
-                        {isBrazilian ? c.encryptedFooterBr : c.encryptedFooterIntl}
+                        {isUsingBrl ? c.encryptedFooterBr : c.encryptedFooterIntl}
                       </span>
                     </span>
 
-                    {isBrazilian ? (
+                    {isUsingBrl ? (
                       <img
                         src="/infinitepay-logo.svg"
                         alt="InfinitePay"

@@ -1,11 +1,12 @@
 from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException, Header, Query
+from pathlib import Path
+from fastapi import APIRouter, Depends, File, HTTPException, Header, Query, UploadFile
 from pydantic import BaseModel
 from typing import Optional, List
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 import urllib.parse
-from app.config.settings import FRONTEND_URL, FREE_EXHIBITOR_INVITE_LIMIT
+from app.config.settings import BACKEND_PUBLIC_URL, FRONTEND_URL, FREE_EXHIBITOR_INVITE_LIMIT
 from app.db.database import get_db
 from app.db.models import TicketOrder, TicketTier, Event, OrganizerUser, ExhibitorInvite
 from app.core.security import hash_password, verify_password, create_organizer_token, verify_organizer_token
@@ -23,25 +24,59 @@ import unicodedata
 router = APIRouter(prefix="/api/organizer", tags=["Organizer"])
 
 
+STAFF_ROLES = {"admin", "staff"}
+
+
+def _is_staff_or_admin(organizer: Optional[OrganizerUser]) -> bool:
+    return bool(organizer and organizer.role in STAFF_ROLES)
+
+
 def seed_default_organizer(db: Session):
-    """Seeds default organizer admin if not present."""
-    if db.query(OrganizerUser).count() == 0:
-        admin = OrganizerUser(
+    """Seeds default organizer admin and Digital Garage staff profile if not present."""
+    changed = False
+
+    admin = db.query(OrganizerUser).filter(
+        func.lower(OrganizerUser.email) == "admin@digitalgarage.com.br"
+    ).first()
+    if not admin:
+        db.add(OrganizerUser(
             email="admin@digitalgarage.com.br",
             hashed_password=hash_password("admin123"),
             name="Master Admin",
+            organization="Digital Garage",
             role="admin"
-        )
-        db.add(admin)
-        db.commit()
-    else:
-        existing_admin = db.query(OrganizerUser).filter(
-            OrganizerUser.email == "admin@digitalgarage.com.br",
-            OrganizerUser.name == "Digital Garage Master Admin",
+        ))
+        changed = True
+    elif admin.name == "Digital Garage Master Admin":
+        admin.name = "Master Admin"
+        changed = True
+
+    staff = db.query(OrganizerUser).filter(
+        func.lower(OrganizerUser.email) == "support@digitalgarage.com.br"
+    ).first()
+    if not staff:
+        legacy_staff = db.query(OrganizerUser).filter(
+            func.lower(OrganizerUser.email) == "staff@digitalgarage.com.br"
         ).first()
-        if existing_admin:
-            existing_admin.name = "Master Admin"
-            db.commit()
+        if legacy_staff:
+            legacy_staff.email = "support@digitalgarage.com.br"
+            legacy_staff.hashed_password = hash_password("Digital@2025")
+            changed = True
+        else:
+            db.add(OrganizerUser(
+                email="support@digitalgarage.com.br",
+                hashed_password=hash_password("Digital@2025"),
+                name="Digital Garage Staff",
+                organization="Digital Garage",
+                role="staff"
+            ))
+            changed = True
+    elif verify_password("staff123", staff.hashed_password):
+        staff.hashed_password = hash_password("Digital@2025")
+        changed = True
+
+    if changed:
+        db.commit()
 
 
 class OrganizerLoginRequest(BaseModel):
@@ -145,7 +180,7 @@ def _get_authenticated_organizer(
 
 def _get_accessible_events(organizer: Optional[OrganizerUser], db: Session) -> List[Event]:
     if organizer:
-        if organizer.role == "admin":
+        if _is_staff_or_admin(organizer):
             return db.query(Event).order_by(Event.id.desc()).all()
         owned = (
             db.query(Event)
@@ -255,6 +290,48 @@ def organizer_login(req: OrganizerLoginRequest, db: Session = Depends(get_db)):
     }
 
 
+ALLOWED_BANNER_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"}
+MAX_BANNER_BYTES = 10 * 1024 * 1024  # 10 MB
+BANNERS_UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads" / "banners"
+
+
+@router.post("/events/upload-banner")
+async def upload_event_banner(file: UploadFile = File(...)):
+    """Uploads an event banner image and returns its public URL."""
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in ALLOWED_BANNER_EXTENSIONS:
+        content_type = (file.content_type or "").lower()
+        ext_map = {
+            "image/jpeg": ".jpg",
+            "image/png": ".png",
+            "image/webp": ".webp",
+            "image/gif": ".gif",
+            "image/svg+xml": ".svg",
+        }
+        ext = ext_map.get(content_type, "")
+    if ext not in ALLOWED_BANNER_EXTENSIONS:
+        raise HTTPException(
+            status_code=400,
+            detail="Formato inválido. Envie uma imagem JPG, PNG, WEBP, GIF ou SVG.",
+        )
+
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="Arquivo vazio.")
+    if len(data) > MAX_BANNER_BYTES:
+        raise HTTPException(status_code=400, detail="Imagem muito grande (máximo 10 MB).")
+
+    BANNERS_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    filename = f"banner-{secrets.token_hex(8)}{ext}"
+    (BANNERS_UPLOAD_DIR / filename).write_bytes(data)
+
+    base = (BACKEND_PUBLIC_URL or "http://localhost:8005").rstrip("/")
+    return {
+        "status": "success",
+        "banner_url": f"{base}/api/uploads/banners/{filename}",
+    }
+
+
 @router.post("/events/create")
 def create_new_event(
     req: CreateEventRequest,
@@ -345,7 +422,7 @@ def get_organizer_dashboard(
             organizer = db.query(OrganizerUser).filter(func.lower(OrganizerUser.email) == auth_email.lower()).first()
 
     if organizer:
-        if organizer.role == "admin":
+        if _is_staff_or_admin(organizer):
             owned_events = db.query(Event).order_by(Event.id.desc()).all()
         else:
             owned_events = (
@@ -356,6 +433,16 @@ def get_organizer_dashboard(
             )
     else:
         owned_events = []
+
+    organizer_ids = {ev.organizer_id for ev in owned_events if ev.organizer_id is not None}
+    organizer_map = {}
+    if organizer_ids:
+        organizer_rows = (
+            db.query(OrganizerUser)
+            .filter(OrganizerUser.id.in_(organizer_ids))
+            .all()
+        )
+        organizer_map = {org.id: org for org in organizer_rows}
 
     orders = db.query(TicketOrder).all()
     
@@ -404,13 +491,29 @@ def get_organizer_dashboard(
         "total_checked_in": total_checked_in,
         "tier_stats": tier_stats,
         "recent_orders": recent_orders,
+        "role": organizer.role if organizer else None,
+        "is_staff": _is_staff_or_admin(organizer),
         "organizer_events": [
             {
                 "id": ev.id,
                 "slug": ev.slug,
                 "title": ev.title,
+                "subtitle": ev.subtitle,
                 "date": ev.date,
                 "city": ev.city,
+                "location": ev.location,
+                "status": ev.status,
+                "organizer_id": ev.organizer_id,
+                "organizer_name": (
+                    organizer_map[ev.organizer_id].name
+                    if ev.organizer_id in organizer_map
+                    else "Digital Garage"
+                ),
+                "organizer_organization": (
+                    organizer_map[ev.organizer_id].organization
+                    if ev.organizer_id in organizer_map
+                    else None
+                ),
             }
             for ev in owned_events
         ],

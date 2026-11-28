@@ -7,6 +7,7 @@ from app.db.database import get_db
 from app.db.models import Event, TicketOrder, TicketTier
 from app.services.email_service import send_ticket_email
 from app.services.infinitepay_service import verify_infinitepay_payment
+from app.services.push_service import send_ticket_sold_push
 from app.services.whatsapp_service import send_whatsapp_notification
 
 router = APIRouter(prefix="/api/webhooks", tags=["Webhooks"])
@@ -17,6 +18,7 @@ def _notify_paid_order(order: TicketOrder, db: Session):
     tier = db.query(TicketTier).filter(TicketTier.id == order.ticket_tier_id).first()
     order_data = {
         "order_code": order.order_code,
+        "event_id": order.event_id,
         "buyer_name": order.buyer_name,
         "buyer_email": order.buyer_email,
         "buyer_phone": order.buyer_phone,
@@ -39,6 +41,11 @@ def _notify_paid_order(order: TicketOrder, db: Session):
     }
     send_ticket_email(order.buyer_email, order_data)
     send_whatsapp_notification(order.buyer_phone, order_data)
+    send_ticket_sold_push(
+        order_data,
+        db=db,
+        organizer_id=event.organizer_id if event else None,
+    )
 
 
 @router.post("/infinitepay")

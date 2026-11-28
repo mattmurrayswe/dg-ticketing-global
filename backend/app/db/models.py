@@ -138,3 +138,16 @@ class ExhibitorInvite(Base):
     personal_message = Column(Text, nullable=True)
     status = Column(String(30), default="invited")
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class DevicePushToken(Base):
+    __tablename__ = "device_push_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    token = Column(String(512), unique=True, index=True, nullable=False)
+    platform = Column(String(20), default="ios")  # ios, android, web
+    organizer_id = Column(Integer, ForeignKey("organizers.id"), nullable=True, index=True)
+    app_name = Column(String(80), default="digitalgarage")
+    is_active = Column(Boolean, default=True, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

@@ -11,4 +11,5 @@ pillow>=10.2.0
 reportlab>=4.1.0
 python-multipart>=0.0.6
 python-dotenv>=1.0.1
+firebase-admin>=6.5.0
 

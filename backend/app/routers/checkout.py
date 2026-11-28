@@ -18,6 +18,7 @@ from app.services.infinitepay_service import (
 )
 from app.services.stripe_service import create_stripe_checkout_session, verify_stripe_session
 from app.services.ticket_pdf_service import generate_ticket_pdf, generate_ticket_qr_base64
+from app.services.push_service import send_ticket_sold_push
 from app.services.whatsapp_service import send_whatsapp_notification
 
 router = APIRouter(prefix="/api/checkout", tags=["Checkout"])
@@ -80,15 +81,15 @@ def create_checkout(req: CheckoutRequest, db: Session = Depends(get_db)):
     is_br = is_brazilian_event(country=event.country, city=event.city, location=event.location)
 
     # Enforce regional gateway & currency rules:
-    # - Brazilian events -> InfinitePay (BRL, PIX or Credit Card)
-    # - International events -> Stripe (USD or EUR, International Card / Apple Pay / Google Pay)
-    if is_br:
+    # - BRL (and Brazilian events by default) -> InfinitePay (BRL, PIX or Credit Card)
+    # - International USD/EUR -> Stripe (USD or EUR, International Card / Apple Pay / Google Pay)
+    requested_cur = (req.currency or "").upper()
+    if requested_cur == "BRL" or (is_br and requested_cur not in ("USD", "EUR")):
         gateway = "infinitepay"
         currency = "BRL"
         payment_method = req.payment_method if req.payment_method in ("pix", "credit_card") else "pix"
     else:
         gateway = "stripe"
-        requested_cur = (req.currency or "").upper()
         currency = (
             requested_cur
             if requested_cur in ("USD", "EUR")
@@ -211,6 +212,12 @@ def create_checkout(req: CheckoutRequest, db: Session = Depends(get_db)):
     order_data = _build_order_ticket_payload(order, event, tier)
     send_ticket_email(order.buyer_email, order_data)
     wa_res = send_whatsapp_notification(order.buyer_phone, order_data)
+    if order.payment_status == "paid":
+        send_ticket_sold_push(
+            {**order_data, "event_id": order.event_id},
+            db=db,
+            organizer_id=event.organizer_id if event else None,
+        )
 
     return {
         "status": "success",
@@ -337,6 +344,12 @@ def verify_order_payment(
             order.payment_status = "paid"
             db.commit()
             db.refresh(order)
+            order_data = _build_order_ticket_payload(order, event, tier)
+            send_ticket_sold_push(
+                {**order_data, "event_id": order.event_id},
+                db=db,
+                organizer_id=event.organizer_id if event else None,
+            )
 
     return _build_order_ticket_payload(order, event, tier)
 

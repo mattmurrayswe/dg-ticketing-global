@@ -203,7 +203,6 @@ def create_infinitepay_checkout(
             "handle": handle,
             "order_nsu": order_code,
             "redirect_url": redirect_url,
-            "webhook_url": webhook_url,
             "items": [
                 {
                     "description": f"Digital Garage - {item_title}"[:120],
@@ -213,6 +212,8 @@ def create_infinitepay_checkout(
             ],
             "customer": customer_payload,
         }
+        if BACKEND_PUBLIC_URL and not any(h in BACKEND_PUBLIC_URL for h in ("localhost", "127.0.0.1")):
+            payload["webhook_url"] = webhook_url
         if INFINITEPAY_API_KEY:
             enabled = ["pix"] if payment_method == "pix" else ["credit_card", "pix"]
             payload["options"] = {

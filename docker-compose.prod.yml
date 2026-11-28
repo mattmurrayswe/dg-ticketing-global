@@ -1,0 +1,87 @@
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dg_ticketing_api
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=*
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://${POSTGRES_USER:-dgticketing}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-dgticketing}
+      - REDIS_URL=redis://redis:6379/0
+      - FRONTEND_URL=${FRONTEND_URL}
+      - BACKEND_PUBLIC_URL=${BACKEND_PUBLIC_URL}
+      - INFINITEPAY_HANDLE=${INFINITEPAY_HANDLE:-}
+      - INFINITEPAY_API_KEY=${INFINITEPAY_API_KEY:-}
+      - INFINITEPAY_API_URL=${INFINITEPAY_API_URL:-https://api.checkout.infinitepay.io}
+      - PAGARME_API_KEY=${PAGARME_API_KEY:-}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - SMTP_SERVER=${SMTP_SERVER:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - WHATSAPP_API_URL=${WHATSAPP_API_URL:-}
+      - WHATSAPP_TOKEN=${WHATSAPP_TOKEN:-}
+      - CLASSIFICADOS_API_URL=${CLASSIFICADOS_API_URL:-}
+      - CLASSIFICADOS_PUBLIC_URL=${CLASSIFICADOS_PUBLIC_URL:-}
+      - CLASSIFICADOS_WEB_URL=${CLASSIFICADOS_WEB_URL:-}
+      - FREE_EXHIBITOR_INVITE_LIMIT=${FREE_EXHIBITOR_INVITE_LIMIT:-10}
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+    container_name: dg_ticketing_frontend
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8085}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    container_name: dg_ticketing_db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-dgticketing}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB:-dgticketing}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dgticketing} -d ${POSTGRES_DB:-dgticketing}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: dg_ticketing_redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pg_data:
+  redis_data:

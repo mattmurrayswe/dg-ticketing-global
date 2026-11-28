@@ -9,6 +9,7 @@ import { CortesiaModal } from '../components/CortesiaModal';
 import { OrganizerLoginModal } from '../components/OrganizerLoginModal';
 import { EventConfigModal } from '../components/EventConfigModal';
 import { FindExhibitorVehiclesTab } from '../components/FindExhibitorVehiclesTab';
+import { StaffEventLinksPanel } from '../components/StaffEventLinksPanel';
 
 interface OrganizerDashboardProps {
   currentLang: Language;
@@ -50,9 +51,16 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
   // Modals
   const [showCortesiaModal, setShowCortesiaModal] = useState(false);
   const [showEventConfigModal, setShowEventConfigModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<'roster' | 'exhibitors' | 'scanner'>('roster');
+  const [activeTab, setActiveTab] = useState<'events' | 'roster' | 'exhibitors' | 'scanner'>(() =>
+    organizerInfo?.role === 'staff' ? 'events' : 'roster'
+  );
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [downloadingOrderCode, setDownloadingOrderCode] = useState<string | null>(null);
+
+  const isStaff =
+    organizerInfo?.role === 'staff' ||
+    organizerInfo?.role === 'admin' ||
+    data?.is_staff === true;
 
   const handleCopyCheckoutLink = (slug: string) => {
     navigator.clipboard.writeText(`https://digitalgarage.com.br/${slug}`);
@@ -98,6 +106,9 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
     localStorage.setItem('dg_organizer_info', JSON.stringify(organizer));
     setToken(newToken);
     setOrganizerInfo(organizer);
+    if (organizer?.role === 'staff') {
+      setActiveTab('events');
+    }
   };
 
   const handleLogout = () => {
@@ -150,15 +161,24 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="max-w-3xl">
-              <p className="font-markazi text-[1.6rem] text-zinc-400 leading-tight">
-                {(organizerInfo?.name === 'Digital Garage Master Admin' ? 'Master Admin' : organizerInfo?.name) || 'De GearHead para GearHead'}
-              </p>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <p className="font-markazi text-[1.6rem] text-zinc-400 leading-tight">
+                  {(organizerInfo?.name === 'Digital Garage Master Admin' ? 'Master Admin' : organizerInfo?.name) || 'De GearHead para GearHead'}
+                </p>
+                {isStaff && (
+                  <span className="px-2 py-0.5 rounded bg-[#15171e] text-zinc-200 border border-white/30 text-[10px] font-mono font-bold uppercase tracking-wider">
+                    Digital Garage Staff
+                  </span>
+                )}
+              </div>
               <h1 className="text-4xl lg:text-4xl font-medium font-markazi text-white tracking-wide leading-tight flex items-center gap-3">
                 <BarChart2 className="w-7 h-7 shrink-0" aria-hidden="true" />
                 <span>{t.organizerPortalTitle}</span>
               </h1>
               <p className="font-markazi text-lg text-zinc-400 max-w-xl leading-snug">
-                Gestão financeira da sua bilheteria, criação de novos eventos e ingressos cortesia.
+                {isStaff
+                  ? 'Perfil da equipe Digital Garage: links de todos os eventos, gestão de bilheteria e ingressos cortesia.'
+                  : 'Gestão financeira da sua bilheteria, criação de novos eventos e ingressos cortesia.'}
               </p>
             </div>
 
@@ -252,8 +272,8 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
 
           </div>
 
-          {/* Organizer Event Checkout Links */}
-          {Array.isArray(data.organizer_events) && data.organizer_events.length > 0 && (
+          {/* Organizer Event Checkout Links (for individual organizers; staff has dedicated tab) */}
+          {!isStaff && Array.isArray(data.organizer_events) && data.organizer_events.length > 0 && (
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono">
               {data.organizer_events.map((ev: { id: number; slug: string; title: string }) => {
                 const displayUrl = `digitalgarage.com.br/${ev.slug}`;
@@ -291,6 +311,24 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
             {...({ focusgroup: 'tablist nomemory' } as any)}
             className="dg-tablist items-center gap-2 mt-8 mb-6 border-b border-[#1e222e] pb-3"
           >
+            {isStaff && (
+              <button
+                id="org-tab-events"
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'events'}
+                {...(activeTab === 'events' ? ({ focusgroupstart: '' } as any) : {})}
+                onClick={() => setActiveTab('events')}
+                className={`dg-tab px-3 py-2 rounded text-xs font-bold transition-colors border ${
+                  activeTab === 'events'
+                    ? 'bg-[#15171e] text-white border-white/30'
+                    : 'text-zinc-400 hover:text-white border-transparent'
+                }`}
+              >
+                Links dos Eventos
+              </button>
+            )}
+
             <button
               id="org-tab-roster"
               type="button"
@@ -341,6 +379,15 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
           </div>
 
           {/* Active Tab View */}
+          {activeTab === 'events' && isStaff && (
+            <div role="tabpanel" aria-labelledby="org-tab-events">
+              <StaffEventLinksPanel
+                events={data.organizer_events || []}
+                currentLang={currentLang}
+              />
+            </div>
+          )}
+
           {activeTab === 'exhibitors' && (
             <div role="tabpanel" aria-labelledby="org-tab-exhibitors">
               <FindExhibitorVehiclesTab onInviteSent={loadData} />

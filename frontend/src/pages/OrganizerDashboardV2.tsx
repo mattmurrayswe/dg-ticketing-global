@@ -8,6 +8,7 @@ import { CortesiaModal } from '../components/CortesiaModal';
 import { OrganizerLoginModal } from '../components/OrganizerLoginModal';
 import { EventConfigModal } from '../components/EventConfigModal';
 import { FindExhibitorVehiclesTab } from '../components/FindExhibitorVehiclesTab';
+import { StaffEventLinksPanel } from '../components/StaffEventLinksPanel';
 import {
   DollarSign,
   Ticket,
@@ -70,7 +71,14 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
   // Modals & Tabs
   const [showCortesiaModal, setShowCortesiaModal] = useState(false);
   const [showEventConfigModal, setShowEventConfigModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<'exhibitors' | 'scanner' | 'roster'>('exhibitors');
+  const [activeTab, setActiveTab] = useState<'events' | 'exhibitors' | 'scanner' | 'roster'>(() =>
+    organizerInfo?.role === 'staff' ? 'events' : 'exhibitors'
+  );
+
+  const isStaff =
+    organizerInfo?.role === 'staff' ||
+    organizerInfo?.role === 'admin' ||
+    data?.is_staff === true;
 
   const loadData = async () => {
     if (!token) return;
@@ -100,6 +108,9 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
     localStorage.setItem('dg_organizer_info', JSON.stringify(organizer));
     setToken(newToken);
     setOrganizerInfo(organizer);
+    if (organizer?.role === 'staff') {
+      setActiveTab('events');
+    }
   };
 
   const handleLogout = () => {
@@ -171,13 +182,18 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
       <section className="relative pt-14 pb-12 px-4 sm:px-8 border-b border-[#1e222e] bg-gradient-to-b from-[#0d0e14] to-[#08090b]">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-3 mb-1">
+            <div className="flex flex-wrap items-center gap-3 mb-1">
               <p className="font-markazi text-[1.6rem] text-zinc-400 leading-tight">
                 {(organizerInfo?.name === 'Digital Garage Master Admin' ? 'Master Admin' : organizerInfo?.name) || 'De GearHead para GearHead'}
               </p>
               <span className="px-2.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold uppercase">
                 ONLINE
               </span>
+              {isStaff && (
+                <span className="px-2.5 py-0.5 rounded bg-[#151720] text-zinc-200 border border-white/30 text-[10px] font-mono font-bold uppercase tracking-wider">
+                  Digital Garage Staff
+                </span>
+              )}
             </div>
 
             <h1 className="text-4xl lg:text-5xl font-medium font-markazi text-white tracking-wide mb-2 leading-tight">
@@ -350,6 +366,25 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
                     {...({ focusgroup: 'tablist nomemory' } as any)}
                     className="dg-tablist items-center gap-2 max-w-full"
                   >
+                    {isStaff && (
+                      <button
+                        id="orgv2-tab-events"
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTab === 'events'}
+                        {...(activeTab === 'events' ? ({ focusgroupstart: '' } as any) : {})}
+                        onClick={() => setActiveTab('events')}
+                        className={`dg-tab px-4 py-2 rounded-lg text-xs font-bold transition-colors flex items-center gap-2 ${
+                          activeTab === 'events'
+                            ? 'bg-white text-black'
+                            : 'text-zinc-400 hover:text-white'
+                        }`}
+                      >
+                        <Calendar className="w-4 h-4" aria-hidden="true" />
+                        <span>Links dos Eventos</span>
+                      </button>
+                    )}
+
                     <button
                       id="orgv2-tab-exhibitors"
                       type="button"
@@ -409,6 +444,15 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
                     Acessar Painel Clássico (v1)
                   </Link>
                 </div>
+
+                {activeTab === 'events' && isStaff && (
+                  <div role="tabpanel" aria-labelledby="orgv2-tab-events">
+                    <StaffEventLinksPanel
+                      events={data.organizer_events || []}
+                      currentLang={currentLang}
+                    />
+                  </div>
+                )}
 
                 {activeTab === 'exhibitors' && (
                   <div role="tabpanel" aria-labelledby="orgv2-tab-exhibitors">
