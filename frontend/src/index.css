@@ -135,7 +135,7 @@ h2, h3, h4, h5, h6, .font-heading, .font-righteous {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  border-block-end: 2px solid currentColor;
+  border-block-end: 2px solid rgba(113, 113, 122, 0.55);
 }
 
 /* Native <dialog> scroll containment without mutating html/body overflow */
@@ -159,7 +159,7 @@ dialog::backdrop {
   background-image: linear-gradient(to top right, #08090b, #12151e);
   color: #f4f4f5;
   border: 1px solid #262a36;
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
   padding: 0.625rem 0.875rem;
   font-family: 'Figtree', system-ui, -apple-system, sans-serif;
   font-size: 0.75rem;
@@ -280,7 +280,7 @@ dialog::backdrop {
 
 @media (min-width: 1024px) {
   .dg-vehicle-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

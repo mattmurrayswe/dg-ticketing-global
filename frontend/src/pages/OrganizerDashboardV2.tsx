@@ -274,7 +274,7 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
                       <span className="text-[10px] text-emerald-400 font-mono">
                         Histórico: R${' '}
                         {data.historical_baseline_brl.toLocaleString('pt-BR')}{' '}
-                        (7 eventos)
+                        (10 eventos)
                       </span>
                     </div>
                   </div>

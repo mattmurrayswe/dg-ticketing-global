@@ -55,7 +55,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
   const [downloadingOrderCode, setDownloadingOrderCode] = useState<string | null>(null);
 
   const handleCopyCheckoutLink = (slug: string) => {
-    navigator.clipboard.writeText(`${window.location.origin}/eventos/${slug}`);
+    navigator.clipboard.writeText(`https://digitalgarage.com.br/${slug}`);
     setCopiedSlug(slug);
     setTimeout(() => setCopiedSlug(null), 2000);
   };
@@ -172,11 +172,11 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
       </section>
 
       {/* Action Bar */}
-      <section className="max-w-7xl mx-auto px-4 mt-6">
+      <section className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-11 mt-6">
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Link
             to="/criar-evento"
-            className="px-3.5 py-2 rounded-lg text-xs font-bold transition-all bg-[#15171e] text-white border border-white/30 hover:border-white/50 inline-flex items-center"
+            className="px-3.5 py-2 rounded text-xs font-bold transition-all bg-[#15171e] text-white border border-white/30 hover:border-white/50 inline-flex items-center"
           >
             Criar Novo Evento
           </Link>
@@ -184,7 +184,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
           <button
             type="button"
             onClick={() => setShowCortesiaModal(true)}
-            className="px-3.5 py-2 rounded-lg text-xs font-bold transition-all bg-[#0f1117] text-zinc-300 hover:text-white border border-[#1e222e] hover:border-white/30"
+            className="px-3.5 py-2 rounded text-xs font-bold transition-all bg-[#0f1117] text-zinc-300 hover:text-white border border-[#1e222e] hover:border-white/30"
           >
             {t.cortesiaTitle}
           </button>
@@ -192,7 +192,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
           <button
             type="button"
             onClick={handleLogout}
-            className="px-3.5 py-2 rounded-lg text-xs font-bold transition-all bg-[#0f1117] text-zinc-400 hover:text-white border border-[#1e222e] hover:border-white/30"
+            className="px-3.5 py-2 rounded text-xs font-bold transition-all bg-[#0f1117] text-zinc-400 hover:text-white border border-[#1e222e] hover:border-white/30"
           >
             Sair
           </button>
@@ -201,7 +201,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
 
       {/* Metrics Cards */}
       {data && (
-        <section className="max-w-7xl mx-auto px-4 mt-8">
+        <section className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-11 mt-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             
             {/* Revenue */}
@@ -212,7 +212,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
                   R$ {data.total_platform_revenue_brl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                 </span>
                 <span className="text-[10px] text-zinc-400">
-                  Histórico: R$ {data.historical_baseline_brl.toLocaleString('pt-BR')} (7 eventos)
+                  Histórico: R$ {data.historical_baseline_brl.toLocaleString('pt-BR')} (10 eventos)
                 </span>
               </div>
             </div>
@@ -256,14 +256,14 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
           {Array.isArray(data.organizer_events) && data.organizer_events.length > 0 && (
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono">
               {data.organizer_events.map((ev: { id: number; slug: string; title: string }) => {
-                const fullUrl = `${window.location.origin}/eventos/${ev.slug}`;
+                const displayUrl = `digitalgarage.com.br/${ev.slug}`;
                 return (
                   <div key={ev.id} className="inline-flex items-center gap-2">
                     <Link
                       to={`/eventos/${ev.slug}`}
                       className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-white transition"
                     >
-                      {ev.title} — {fullUrl}
+                      {ev.title} — {displayUrl}
                     </Link>
                     <button
                       type="button"
@@ -298,7 +298,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
               aria-selected={activeTab === 'roster'}
               {...(activeTab === 'roster' ? ({ focusgroupstart: '' } as any) : {})}
               onClick={() => setActiveTab('roster')}
-              className={`dg-tab px-3 py-2 rounded-lg text-xs font-bold transition-colors border ${
+              className={`dg-tab px-3 py-2 rounded text-xs font-bold transition-colors border ${
                 activeTab === 'roster'
                   ? 'bg-[#15171e] text-white border-white/30'
                   : 'text-zinc-400 hover:text-white border-transparent'
@@ -314,7 +314,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
               aria-selected={activeTab === 'exhibitors'}
               {...(activeTab === 'exhibitors' ? ({ focusgroupstart: '' } as any) : {})}
               onClick={() => setActiveTab('exhibitors')}
-              className={`dg-tab px-3 py-2 rounded-lg text-xs font-bold transition-colors border ${
+              className={`dg-tab px-3 py-2 rounded text-xs font-bold transition-colors border ${
                 activeTab === 'exhibitors'
                   ? 'bg-[#15171e] text-white border-white/30'
                   : 'text-zinc-400 hover:text-white border-transparent'
@@ -330,7 +330,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
               aria-selected={activeTab === 'scanner'}
               {...(activeTab === 'scanner' ? ({ focusgroupstart: '' } as any) : {})}
               onClick={() => setActiveTab('scanner')}
-              className={`dg-tab px-3 py-2 rounded-lg text-xs font-bold transition-colors border ${
+              className={`dg-tab px-3 py-2 rounded text-xs font-bold transition-colors border ${
                 activeTab === 'scanner'
                   ? 'bg-[#15171e] text-white border-white/30'
                   : 'text-zinc-400 hover:text-white border-transparent'
@@ -363,7 +363,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
                 <button
                   type="button"
                   onClick={exportRosterCSV}
-                  className="px-3 py-2 rounded-lg text-xs font-bold transition-all bg-[#15171e] text-white border border-white/30 hover:border-white/50"
+                  className="px-3 py-2 rounded text-xs font-bold transition-all bg-[#15171e] text-white border border-white/30 hover:border-white/50"
                 >
                   {t.exportRoster}
                 </button>

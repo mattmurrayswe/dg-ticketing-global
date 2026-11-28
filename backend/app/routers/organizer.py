@@ -360,12 +360,12 @@ def get_organizer_dashboard(
     orders = db.query(TicketOrder).all()
     
     real_time_sales_brl = sum(o.total_amount_brl for o in orders if o.payment_status in ["paid", "pending"])
-    historical_baseline_brl = 84500.0  # R$ 84.5K processed across 7 past events
+    historical_baseline_brl = 124800.0  # R$ 124.8K processed across 10 past events
     total_platform_revenue_brl = historical_baseline_brl + real_time_sales_brl
 
-    total_tickets_sold = len(orders) + 482
-    total_cars_registered = len([o for o in orders if o.license_plate]) + 195
-    total_checked_in = len([o for o in orders if o.checked_in]) + 140
+    total_tickets_sold = len(orders) + 712
+    total_cars_registered = len([o for o in orders if o.license_plate]) + 288
+    total_checked_in = len([o for o in orders if o.checked_in]) + 207
 
     tier_stats = {}
     tiers = db.query(TicketTier).all()

@@ -233,13 +233,13 @@ export const FindExhibitorVehiclesTab: React.FC<FindExhibitorVehiclesTabProps> =
   return (
     <div className="space-y-6">
       {/* Sober Header & Filters Panel */}
-      <div className="bg-[#0f1117] border border-[#1e222e] rounded-xl p-6 space-y-6">
+      <div className="bg-[#0f1117] border border-[#1e222e] rounded-t-xl rounded-b-none p-6 space-y-6">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
           <div className="max-w-2xl">
-            <h2 className="font-markazi text-3xl sm:text-4xl font-medium text-white tracking-wide leading-tight">
+            <h2 className="font-markazi text-3xl sm:text-4xl font-medium text-white tracking-wide leading-none">
               Encontre Veículos Expositores
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed mt-1">
+            <p className="text-xs sm:text-sm text-zinc-400 leading-snug mt-0.5">
               Descubra carros cadastrados na região do seu encontro e convide os proprietários para
               a exposição do seu evento.
             </p>
@@ -329,13 +329,13 @@ export const FindExhibitorVehiclesTab: React.FC<FindExhibitorVehiclesTabProps> =
                       }
                     }}
                     placeholder="Buscar veículo..."
-                    className="w-full min-h-[42px] bg-[#0b0d12] border border-[#262a36] hover:border-white/30 rounded-lg pl-8 pr-3 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/50 transition"
+                    className="w-full min-h-[42px] bg-[#0b0d12] border border-[#262a36] hover:border-white/30 rounded pl-8 pr-3 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/50 transition"
                   />
                 </div>
               </div>
               <button
                 type="submit"
-                className="self-end min-h-[42px] px-4 py-2.5 rounded-lg bg-[#15171e] hover:bg-[#1b1e28] border border-[#262a36] hover:border-white/35 text-xs font-semibold text-white transition cursor-pointer"
+                className="self-end min-h-[42px] px-4 py-2.5 rounded bg-[#15171e] hover:bg-[#1b1e28] border border-[#262a36] hover:border-white/35 text-xs font-semibold text-white transition cursor-pointer"
               >
                 Filtrar
               </button>
@@ -367,8 +367,8 @@ export const FindExhibitorVehiclesTab: React.FC<FindExhibitorVehiclesTabProps> =
 
       {/* Loading Skeleton */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {[1, 2, 3].map((idx) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {[1, 2, 3, 4].map((idx) => (
             <div
               key={idx}
               className="h-72 rounded-xl bg-[#0f1117] border border-[#1e222e] animate-pulse"
@@ -392,7 +392,7 @@ export const FindExhibitorVehiclesTab: React.FC<FindExhibitorVehiclesTabProps> =
         </div>
       ) : (
         /* Sober, Minimal Vehicle Grid (No Prices, No Badge Clutter) */
-        <div className="dg-vehicle-grid">
+        <div className="dg-vehicle-grid px-3 sm:px-4">
           {vehicles.map((car) => {
             const isInvited = Boolean(car.already_invited && car.invite);
             const hasImage = Boolean(car.cover_url) && !brokenImages[car.listing_id];
@@ -426,18 +426,18 @@ export const FindExhibitorVehiclesTab: React.FC<FindExhibitorVehiclesTabProps> =
                   </div>
                 )}
 
-                <header className="px-4 pt-4 flex items-baseline justify-between gap-3">
+                <header className="px-5 pt-5 flex items-baseline justify-between gap-3">
                   <h3 className="font-sans text-base font-semibold text-white truncate">
                     {car.vehicle_title}
                   </h3>
                   <span className="text-xs text-zinc-400 shrink-0">{car.year_model}</span>
                 </header>
 
-                <p className="px-4 pt-1 pb-4 text-xs text-zinc-400 truncate">
+                <p className="px-5 pt-1.5 pb-5 text-xs text-zinc-400 truncate">
                   {metaParts.join(' · ')}
                 </p>
 
-                <footer className="px-4 py-3 border-t border-[#1e222e] flex items-center justify-between gap-2">
+                <footer className="px-5 py-4 border-t border-[#1e222e] flex items-center justify-between gap-2">
                   {isInvited && car.invite ? (
                     <>
                       <span className="text-xs font-medium text-zinc-300">Convidado</span>
@@ -481,7 +481,7 @@ export const FindExhibitorVehiclesTab: React.FC<FindExhibitorVehiclesTabProps> =
                       type="button"
                       disabled={quota.remaining <= 0 || !selectedEvent}
                       onClick={() => openInviteModal(car)}
-                      className="w-full py-2 px-3.5 rounded-lg bg-[#15171e] hover:bg-[#1a1d27] text-white border border-[#262a36] hover:border-white/35 text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="w-full py-2 px-3.5 rounded bg-[#15171e] hover:bg-[#1a1d27] text-white border border-[#262a36] hover:border-white/35 text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       {quota.remaining > 0 ? 'Convidar Veículo' : 'Convites esgotados'}
                     </button>
