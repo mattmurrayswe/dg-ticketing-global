@@ -10,11 +10,17 @@ services:
     environment:
       - DATABASE_URL=postgresql+psycopg2://dgticketing:dgticketing123@db:5432/dgticketing
       - REDIS_URL=redis://redis:6379/0
-      - FRONTEND_URL=http://localhost:5175
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5175}
       - BACKEND_PUBLIC_URL=${BACKEND_PUBLIC_URL:-http://localhost:8005}
       - INFINITEPAY_HANDLE=${INFINITEPAY_HANDLE:-}
       - INFINITEPAY_API_KEY=${INFINITEPAY_API_KEY:-}
       - INFINITEPAY_API_URL=${INFINITEPAY_API_URL:-https://api.checkout.infinitepay.io}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - SMTP_SERVER=${SMTP_SERVER:-smtp.gmail.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
       - CLASSIFICADOS_API_URL=http://host.docker.internal:8002/api
       - CLASSIFICADOS_PUBLIC_URL=http://localhost:8002
       - CLASSIFICADOS_WEB_URL=http://localhost:3002

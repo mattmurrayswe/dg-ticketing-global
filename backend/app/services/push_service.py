@@ -62,10 +62,10 @@ def _format_amount_label(order_data: Dict[str, Any]) -> str:
     if amount <= 0:
         return "Grátis"
     if currency == "USD":
-        return f"US$ {amount / 5.0:,.2f}"
+        return f"US${amount / 5.0:,.2f}"
     if currency == "EUR":
-        return f"€ {amount / 5.5:,.2f}"
-    return f"R$ {amount:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        return f"€{amount / 5.5:,.2f}"
+    return f"R${amount:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 def _build_fcm_configs(title: str, body: str) -> tuple[Any, Any, Any]:
@@ -147,8 +147,8 @@ def send_ticket_sold_push(
     tier_name = str(order_data.get("tier_name") or "Ingresso")
     amount_label = _format_amount_label(order_data)
 
-    title = f"Ingresso vendido — {event_title}"
-    body = f"{buyer_name} • {tier_name} ({amount_label})"
+    title = f"Novo Ingresso Vendido - {amount_label}"
+    body = f"{amount_label} - {event_title} - {tier_name}"
 
     data_payload = {
         "type": "ticket_sold",

@@ -36,19 +36,19 @@ def seed_default_organizer(db: Session):
     changed = False
 
     admin = db.query(OrganizerUser).filter(
-        func.lower(OrganizerUser.email) == "admin@digitalgarage.com.br"
+        func.lower(OrganizerUser.email) == "mattmurray@digitalgarage.com.br"
     ).first()
     if not admin:
         db.add(OrganizerUser(
-            email="admin@digitalgarage.com.br",
+            email="mattmurray@digitalgarage.com.br",
             hashed_password=hash_password("admin123"),
-            name="Master Admin",
+            name="Matheus Cassins Murray",
             organization="Digital Garage",
             role="admin"
         ))
         changed = True
-    elif admin.name == "Digital Garage Master Admin":
-        admin.name = "Master Admin"
+    elif admin.role != "admin":
+        admin.role = "admin"
         changed = True
 
     staff = db.query(OrganizerUser).filter(

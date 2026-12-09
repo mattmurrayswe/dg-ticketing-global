@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.db.database import init_db
-from app.routers import events, checkout, coupons, organizer, webhooks, notifications
+from app.routers import events, checkout, coupons, organizer, webhooks, notifications, mobile
 
 app = FastAPI(
     title="Digital Garage Car Meet Ticketing API",
@@ -47,3 +47,4 @@ app.include_router(coupons.router)
 app.include_router(organizer.router)
 app.include_router(webhooks.router)
 app.include_router(notifications.router)
+app.include_router(mobile.router)

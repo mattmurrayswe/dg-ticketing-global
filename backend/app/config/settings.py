@@ -39,3 +39,6 @@ FREE_EXHIBITOR_INVITE_LIMIT = int(os.getenv("FREE_EXHIBITOR_INVITE_LIMIT", "10")
 FIREBASE_CREDENTIALS_PATH = os.getenv("FIREBASE_CREDENTIALS_PATH", "")
 FIREBASE_CREDENTIALS_JSON = os.getenv("FIREBASE_CREDENTIALS_JSON", "")
 FCM_TICKET_SALES_TOPIC = os.getenv("FCM_TICKET_SALES_TOPIC", "ticket-sales")
+
+# Comma-separated event codes accepted by digitalgarage_flutter /api/authenticate
+FLUTTER_EVENT_CODES = os.getenv("FLUTTER_EVENT_CODES", "")
