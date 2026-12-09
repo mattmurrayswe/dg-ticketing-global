@@ -126,3 +126,119 @@ def send_ticket_email(recipient_email: str, order_data: dict) -> bool:
         f"{recipient_email} (Order #{order_code})"
     )
     return True
+
+
+def generate_html_account_recovery_email(
+    recipient_email: str,
+    recipient_name: str | None,
+    code: str | None,
+    action_url: str,
+    account_exists: bool = True,
+) -> str:
+    """Generates a monochrome Digital Garage HTML email for account/password recovery."""
+    greeting_name = recipient_name.strip() if recipient_name and recipient_name.strip() else recipient_email
+    if account_exists and code:
+        headline = "Recuperação de Conta"
+        intro = (
+            f"Olá, <strong style='color: #ffffff;'>{greeting_name}</strong>. "
+            "Recebemos uma solicitação para redefinir a senha da sua conta Digital Garage."
+        )
+        code_block = f"""
+        <div style="background-color: #0b0d12; padding: 20px 16px; border-radius: 10px; margin: 22px 0; border: 1px solid #262a36; text-align: center;">
+            <p style="margin: 0 0 8px 0; color: #a1a1aa; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;">Código de Verificação (válido por 30 min)</p>
+            <p style="margin: 0; color: #ffffff; font-weight: 800; font-size: 32px; letter-spacing: 8px; font-family: 'Courier New', monospace;">
+                {code}
+            </p>
+        </div>
+        """
+        cta_label = "Redefinir Minha Senha"
+        footer_note = "Você pode clicar no botão acima ou digitar o código de 6 dígitos diretamente no aplicativo ou site. Se você não solicitou esta alteração, ignore este e-mail com segurança."
+    else:
+        headline = "Solicitação de Recuperação de Conta"
+        intro = (
+            f"Recebemos uma solicitação de recuperação de acesso para <strong style='color: #ffffff;'>{recipient_email}</strong>, "
+            "porém ainda não encontramos uma conta Digital Garage cadastrada com este endereço."
+        )
+        code_block = ""
+        cta_label = "Criar Minha Conta Digital Garage"
+        footer_note = "Se você utilizou outro e-mail ao se cadastrar, tente recuperar novamente com aquele endereço — ou clique acima para criar sua conta agora."
+
+    return f"""
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{headline} — Digital Garage</title>
+    </head>
+    <body style="background-color: #050608; color: #e2e8f0; font-family: 'Figtree', -apple-system, BlinkMacSystemFont, Arial, sans-serif; padding: 24px 12px; margin: 0;">
+        <div style="max-width: 560px; margin: 0 auto; background-color: #08090b; border-radius: 14px; border: 1px solid #1e222e; overflow: hidden;">
+            <div style="background: linear-gradient(to left, #101219 0%, #0b0c11 55%, #08090b 100%); border-bottom: 1px solid #1e222e; padding: 26px 24px; text-align: center;">
+                <p style="margin: 0 0 6px 0; font-family: 'Markazi Text', Georgia, serif; font-size: 17px; color: #a1a1aa;">
+                    A Plataforma do GearHead
+                </p>
+                <h1 style="margin: 0; font-family: 'Markazi Text', Georgia, serif; font-size: 30px; font-weight: 600; color: #ffffff; letter-spacing: 0.4px;">
+                    {headline}
+                </h1>
+            </div>
+            <div style="padding: 26px 24px;">
+                <p style="color: #d4d4d8; font-size: 15px; line-height: 1.6; margin: 0 0 16px 0;">
+                    {intro}
+                </p>
+                {code_block}
+                <div style="text-align: center; margin: 24px 0;">
+                    <a href="{action_url}" style="display: inline-block; background-color: #ffffff; color: #08090b; font-weight: 700; font-size: 14px; text-decoration: none; padding: 13px 26px; border-radius: 8px;">
+                        {cta_label}
+                    </a>
+                </div>
+                <p style="color: #a1a1aa; font-size: 12.5px; line-height: 1.55; margin: 0;">
+                    {footer_note}
+                </p>
+                <div style="text-align: center; margin-top: 24px; padding-top: 18px; border-top: 1px dashed #1e222e;">
+                    <p style="color: #71717a; font-size: 11px; margin: 0;">Digital Garage &copy; 2026 &bull; digitalgarage.com.br</p>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+
+
+def send_account_recovery_email(
+    recipient_email: str,
+    recipient_name: str | None,
+    code: str | None,
+    action_url: str,
+    account_exists: bool = True,
+) -> bool:
+    """Sends account/password recovery email via configured SMTP."""
+    html_content = generate_html_account_recovery_email(
+        recipient_email=recipient_email,
+        recipient_name=recipient_name,
+        code=code,
+        action_url=action_url,
+        account_exists=account_exists,
+    )
+    subject = "Recuperação de Conta — Digital Garage"
+
+    if SMTP_PASS and SMTP_USER:
+        try:
+            msg = MIMEMultipart("alternative")
+            msg["Subject"] = subject
+            msg["From"] = f"Digital Garage <{SMTP_USER}>"
+            msg["To"] = recipient_email
+            msg.attach(MIMEText(html_content, "html", "utf-8"))
+
+            server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=12)
+            server.starttls()
+            server.login(SMTP_USER, SMTP_PASS)
+            server.sendmail(SMTP_USER, recipient_email, msg.as_string())
+            server.quit()
+            print(f"[Email] Dispatched account recovery email to {recipient_email}")
+            return True
+        except Exception as e:
+            print(f"[Email] Failed to send account recovery email to {recipient_email}: {e}")
+            return False
+
+    print(f"[Email Sim] Account recovery email simulated for {recipient_email} (code={code})")
+    return False

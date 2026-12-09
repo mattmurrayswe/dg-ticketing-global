@@ -19,7 +19,9 @@ import { Navbar } from '../components/Navbar';
 import { Language } from '../i18n/translations';
 import {
   createNewEvent,
+  organizerForgotPassword,
   organizerLogin,
+  organizerResetPassword,
   organizerSignup,
   uploadEventBanner,
 } from '../services/api';
@@ -672,6 +674,10 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [recoveryStep, setRecoveryStep] = useState<'none' | 'request' | 'reset'>('none');
+  const [recoveryCode, setRecoveryCode] = useState('');
+  const [recoveryNewPassword, setRecoveryNewPassword] = useState('');
+  const [recoveryNotice, setRecoveryNotice] = useState<string | null>(null);
 
   // Step 2: Event Info
   const [title, setTitle] = useState('');
@@ -740,9 +746,28 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
+    setRecoveryNotice(null);
     setAuthLoading(true);
 
     try {
+      if (authMode === 'login' && recoveryStep === 'request') {
+        await organizerForgotPassword(orgEmail);
+        setRecoveryNotice('Enviamos as instruções de recuperação para o e-mail informado.');
+        setRecoveryStep('reset');
+        return;
+      }
+      if (authMode === 'login' && recoveryStep === 'reset') {
+        const res = await organizerResetPassword({
+          email: orgEmail,
+          code: recoveryCode,
+          new_password: recoveryNewPassword,
+        });
+        persistSession(res.token, res.organizer);
+        setRecoveryStep('none');
+        setStep('event');
+        moveFocusToHeading(eventHeadingRef);
+        return;
+      }
       if (authMode === 'signup') {
         const res = await organizerSignup({
           name: orgName,
@@ -1159,13 +1184,29 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
                       </div>
                     )}
 
+                    {!(authMode === 'login' && recoveryStep !== 'none') && (
                     <div className="dg-field space-y-1.5">
-                      <label
-                        htmlFor={`${uid}-org-password`}
-                        className="block text-xs font-bold text-zinc-200"
-                      >
-                        {c.passwordLabel}
-                      </label>
+                      <div className="flex items-center justify-between">
+                        <label
+                          htmlFor={`${uid}-org-password`}
+                          className="block text-xs font-bold text-zinc-200"
+                        >
+                          {c.passwordLabel}
+                        </label>
+                        {authMode === 'login' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAuthError(null);
+                              setRecoveryNotice(null);
+                              setRecoveryStep('request');
+                            }}
+                            className="text-xs text-zinc-400 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-white transition cursor-pointer"
+                          >
+                            Esqueci minha senha
+                          </button>
+                        )}
+                      </div>
                       {authMode === 'signup' && (
                         <span
                           id={`${uid}-org-password-hint`}
@@ -1232,7 +1273,56 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
                         </span>
                       </div>
                     </div>
+                    )}
+
+                    {authMode === 'login' && recoveryStep === 'reset' && (
+                      <>
+                        <div className="dg-field space-y-1.5">
+                          <label
+                            htmlFor={`${uid}-recovery-code`}
+                            className="block text-xs font-bold text-zinc-200"
+                          >
+                            Código de 6 dígitos
+                          </label>
+                          <input
+                            id={`${uid}-recovery-code`}
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            required
+                            value={recoveryCode}
+                            onChange={(e) => setRecoveryCode(e.target.value)}
+                            placeholder="000000"
+                            className={`${inputClass} tracking-[0.25em]`}
+                          />
+                        </div>
+                        <div className="dg-field space-y-1.5">
+                          <label
+                            htmlFor={`${uid}-recovery-password`}
+                            className="block text-xs font-bold text-zinc-200"
+                          >
+                            Nova senha (mín. 6 caracteres)
+                          </label>
+                          <input
+                            id={`${uid}-recovery-password`}
+                            type="password"
+                            minLength={6}
+                            required
+                            value={recoveryNewPassword}
+                            onChange={(e) => setRecoveryNewPassword(e.target.value)}
+                            placeholder="••••••••"
+                            className={inputClass}
+                          />
+                        </div>
+                      </>
+                    )}
                   </fieldset>
+
+                  {recoveryNotice && (
+                    <div className="p-3 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">
+                      {recoveryNotice}
+                    </div>
+                  )}
 
                   {authError && (
                     <div
@@ -1247,7 +1337,7 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
                     </div>
                   )}
 
-                  <div className="pt-2">
+                  <div className="pt-2 flex flex-wrap items-center gap-4">
                     <button
                       type="submit"
                       disabled={authLoading}
@@ -1261,14 +1351,31 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
                       ) : (
                         <>
                           <span>
-                            {authMode === 'signup'
-                              ? c.signupSubmit
-                              : c.loginSubmit}
+                            {authMode === 'login' && recoveryStep === 'request'
+                              ? 'Enviar código'
+                              : authMode === 'login' && recoveryStep === 'reset'
+                                ? 'Redefinir senha e entrar'
+                                : authMode === 'signup'
+                                  ? c.signupSubmit
+                                  : c.loginSubmit}
                           </span>
                           <ArrowRight className="w-4 h-4" aria-hidden="true" />
                         </>
                       )}
                     </button>
+                    {authMode === 'login' && recoveryStep !== 'none' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAuthError(null);
+                          setRecoveryNotice(null);
+                          setRecoveryStep('none');
+                        }}
+                        className="text-xs text-zinc-400 hover:text-white underline underline-offset-4 cursor-pointer"
+                      >
+                        Voltar para o login
+                      </button>
+                    )}
                   </div>
                 </form>
               </div>

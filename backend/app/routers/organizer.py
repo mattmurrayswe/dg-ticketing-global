@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from fastapi import APIRouter, Depends, File, HTTPException, Header, Query, UploadFile
 from pydantic import BaseModel
@@ -9,12 +9,19 @@ import urllib.parse
 from app.config.settings import BACKEND_PUBLIC_URL, FRONTEND_URL, FREE_EXHIBITOR_INVITE_LIMIT
 from app.db.database import get_db
 from app.db.models import TicketOrder, TicketTier, Event, OrganizerUser, ExhibitorInvite
-from app.core.security import hash_password, verify_password, create_organizer_token, verify_organizer_token
+from app.core.security import (
+    hash_password,
+    verify_password,
+    create_organizer_token,
+    verify_organizer_token,
+    hash_reset_code,
+    verify_reset_code,
+)
 from app.services.classificados_service import (
     fetch_nearby_classificados_vehicles,
     get_classificados_listing_sanitized,
 )
-from app.services.email_service import send_ticket_email
+from app.services.email_service import send_ticket_email, send_account_recovery_email
 from app.services.infinitepay_service import infer_event_country
 from app.services.whatsapp_service import send_whatsapp_notification
 import re
@@ -91,6 +98,16 @@ class OrganizerSignupRequest(BaseModel):
     phone: Optional[str] = None
     organization: Optional[str] = None
     instagram: Optional[str] = None
+
+
+class OrganizerForgotPasswordRequest(BaseModel):
+    email: str
+
+
+class OrganizerResetPasswordRequest(BaseModel):
+    email: str
+    code: str
+    new_password: str
 
 
 def _build_organizer_payload(user: OrganizerUser) -> dict:
@@ -273,6 +290,78 @@ def organizer_signup(req: OrganizerSignupRequest, db: Session = Depends(get_db))
     }
 
 
+@router.post("/forgot-password")
+def organizer_forgot_password(req: OrganizerForgotPasswordRequest, db: Session = Depends(get_db)):
+    """Sends a 6-digit account recovery code (or onboarding guidance) to the organizer email."""
+    seed_default_organizer(db)
+    email = req.email.strip().lower()
+    if not email or "@" not in email:
+        raise HTTPException(status_code=400, detail="Informe um e-mail válido.")
+
+    user = db.query(OrganizerUser).filter(func.lower(OrganizerUser.email) == email).first()
+    base_url = FRONTEND_URL.rstrip("/")
+    if user:
+        code = f"{secrets.randbelow(1000000):06d}"
+        user.reset_code_hash = hash_reset_code(email, code)
+        user.reset_code_expires_at = datetime.utcnow() + timedelta(minutes=30)
+        db.commit()
+        action_url = f"{base_url}/create-event?recover_email={urllib.parse.quote(email)}"
+        email_sent = send_account_recovery_email(
+            recipient_email=email,
+            recipient_name=user.name,
+            code=code,
+            action_url=action_url,
+            account_exists=True,
+        )
+    else:
+        action_url = f"{base_url}/create-event"
+        email_sent = send_account_recovery_email(
+            recipient_email=email,
+            recipient_name=None,
+            code=None,
+            action_url=action_url,
+            account_exists=False,
+        )
+
+    return {
+        "status": "success",
+        "email_sent": email_sent,
+        "message": "Enviamos as instruções de recuperação para o e-mail informado.",
+    }
+
+
+@router.post("/reset-password")
+def organizer_reset_password(req: OrganizerResetPasswordRequest, db: Session = Depends(get_db)):
+    """Verifies the 6-digit recovery code and updates the organizer password."""
+    email = req.email.strip().lower()
+    code = req.code.strip()
+    if len(req.new_password) < 6:
+        raise HTTPException(status_code=400, detail="A nova senha deve ter pelo menos 6 caracteres.")
+
+    user = db.query(OrganizerUser).filter(func.lower(OrganizerUser.email) == email).first()
+    if not user or not user.reset_code_hash or not user.reset_code_expires_at:
+        raise HTTPException(status_code=400, detail="Código de recuperação inválido ou expirado.")
+
+    if datetime.utcnow() > user.reset_code_expires_at:
+        raise HTTPException(status_code=400, detail="Código de recuperação expirado. Solicite um novo.")
+
+    if not verify_reset_code(email, code, user.reset_code_hash):
+        raise HTTPException(status_code=400, detail="Código de recuperação incorreto.")
+
+    user.hashed_password = hash_password(req.new_password)
+    user.reset_code_hash = None
+    user.reset_code_expires_at = None
+    db.commit()
+    db.refresh(user)
+
+    token = create_organizer_token(user.email)
+    return {
+        "status": "success",
+        "token": token,
+        "organizer": _build_organizer_payload(user),
+    }
+
+
 @router.post("/login")
 def organizer_login(req: OrganizerLoginRequest, db: Session = Depends(get_db)):
     """Authenticates event organizer and returns access token."""
@@ -281,6 +370,78 @@ def organizer_login(req: OrganizerLoginRequest, db: Session = Depends(get_db)):
     user = db.query(OrganizerUser).filter(func.lower(OrganizerUser.email) == email).first()
     if not user or not verify_password(req.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="E-mail ou senha do organizador incorretos")
+
+    token = create_organizer_token(user.email)
+    return {
+        "status": "success",
+        "token": token,
+        "organizer": _build_organizer_payload(user),
+    }
+
+
+@router.post("/forgot-password")
+def organizer_forgot_password(req: OrganizerForgotPasswordRequest, db: Session = Depends(get_db)):
+    """Sends a 6-digit account recovery code (or onboarding guidance) to the organizer email."""
+    seed_default_organizer(db)
+    email = req.email.strip().lower()
+    if not email or "@" not in email:
+        raise HTTPException(status_code=400, detail="Informe um e-mail válido.")
+
+    user = db.query(OrganizerUser).filter(func.lower(OrganizerUser.email) == email).first()
+    base_url = FRONTEND_URL.rstrip("/")
+    if user:
+        code = f"{secrets.randbelow(1000000):06d}"
+        user.reset_code_hash = hash_reset_code(email, code)
+        user.reset_code_expires_at = datetime.utcnow() + timedelta(minutes=30)
+        db.commit()
+        action_url = f"{base_url}/create-event?recover_email={urllib.parse.quote(email)}"
+        email_sent = send_account_recovery_email(
+            recipient_email=email,
+            recipient_name=user.name,
+            code=code,
+            action_url=action_url,
+            account_exists=True,
+        )
+    else:
+        action_url = f"{base_url}/create-event"
+        email_sent = send_account_recovery_email(
+            recipient_email=email,
+            recipient_name=None,
+            code=None,
+            action_url=action_url,
+            account_exists=False,
+        )
+
+    return {
+        "status": "success",
+        "email_sent": email_sent,
+        "message": "Enviamos as instruções de recuperação para o e-mail informado.",
+    }
+
+
+@router.post("/reset-password")
+def organizer_reset_password(req: OrganizerResetPasswordRequest, db: Session = Depends(get_db)):
+    """Verifies the 6-digit recovery code and updates the organizer password."""
+    email = req.email.strip().lower()
+    code = req.code.strip()
+    if len(req.new_password) < 6:
+        raise HTTPException(status_code=400, detail="A nova senha deve ter pelo menos 6 caracteres.")
+
+    user = db.query(OrganizerUser).filter(func.lower(OrganizerUser.email) == email).first()
+    if not user or not user.reset_code_hash or not user.reset_code_expires_at:
+        raise HTTPException(status_code=400, detail="Código de recuperação inválido ou expirado.")
+
+    if datetime.utcnow() > user.reset_code_expires_at:
+        raise HTTPException(status_code=400, detail="Código de recuperação expirado. Solicite um novo.")
+
+    if not verify_reset_code(email, code, user.reset_code_hash):
+        raise HTTPException(status_code=400, detail="Código de recuperação incorreto.")
+
+    user.hashed_password = hash_password(req.new_password)
+    user.reset_code_hash = None
+    user.reset_code_expires_at = None
+    db.commit()
+    db.refresh(user)
 
     token = create_organizer_token(user.email)
     return {

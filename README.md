@@ -1,3 +1,7 @@
+docker compose -f docker-compose.prod.yml up -d --build
+
+
+
 # Digital Garage Car Meet Ticketing Platform (`dg-ticketing`)
 
 A modern, high-performance, mobile-first ticketing platform built with **Python (FastAPI)**, **React (TypeScript + Tailwind CSS)**, **PostgreSQL 16**, **Redis 7**, and **Docker**. Modeled after Digital Garage's car meet platform (which processed over R$80K across 7 events).

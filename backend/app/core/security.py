@@ -51,3 +51,17 @@ def verify_organizer_token(token: str) -> str | None:
         return None
     except Exception:
         return None
+
+
+def hash_reset_code(email: str, code: str) -> str:
+    """Creates an HMAC-SHA256 digest binding a 6-digit recovery code to an email."""
+    msg = f"reset:{email.strip().lower()}:{code.strip()}"
+    return hmac.new(SECRET_KEY.encode("utf-8"), msg.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def verify_reset_code(email: str, code: str, expected_hash: str) -> bool:
+    """Constant-time verification of a 6-digit password recovery code."""
+    if not expected_hash or not code:
+        return False
+    actual = hash_reset_code(email, code)
+    return hmac.compare_digest(actual, expected_hash)

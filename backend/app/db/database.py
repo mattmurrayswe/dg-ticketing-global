@@ -38,6 +38,8 @@ def init_db():
         _ensure_column(conn, "organizers", "phone", "VARCHAR(50)")
         _ensure_column(conn, "organizers", "organization", "VARCHAR(150)")
         _ensure_column(conn, "organizers", "instagram", "VARCHAR(120)")
+        _ensure_column(conn, "organizers", "reset_code_hash", "VARCHAR(255)")
+        _ensure_column(conn, "organizers", "reset_code_expires_at", "TIMESTAMP")
         _ensure_column(conn, "events", "organizer_id", "INTEGER")
         _ensure_column(conn, "events", "country", "VARCHAR(60)")
         _ensure_column(conn, "ticket_orders", "payment_provider", "VARCHAR(40)")

@@ -15,6 +15,8 @@ class OrganizerUser(Base):
     organization = Column(String(150), nullable=True)
     instagram = Column(String(120), nullable=True)
     role = Column(String(50), default="organizer")
+    reset_code_hash = Column(String(255), nullable=True)
+    reset_code_expires_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
 

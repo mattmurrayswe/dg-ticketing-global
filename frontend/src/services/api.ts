@@ -141,6 +141,20 @@ export const organizerLogin = async (email: string, password: string) => {
   return resp.data;
 };
 
+export const organizerForgotPassword = async (email: string) => {
+  const resp = await api.post('/organizer/forgot-password', { email });
+  return resp.data;
+};
+
+export const organizerResetPassword = async (payload: {
+  email: string;
+  code: string;
+  new_password: string;
+}) => {
+  const resp = await api.post('/organizer/reset-password', payload);
+  return resp.data;
+};
+
 export const createNewEvent = async (payload: any, authToken?: string | null) => {
   const token = authToken ?? localStorage.getItem('dg_organizer_token');
   const resp = await api.post('/organizer/events/create', payload, {
