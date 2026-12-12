@@ -233,7 +233,7 @@ export const FindExhibitorVehiclesTab: React.FC<FindExhibitorVehiclesTabProps> =
   return (
     <div className="space-y-6">
       {/* Sober Header & Filters Panel */}
-      <div className="bg-[#0f1117] border border-[#1e222e] rounded-t-xl rounded-b-none p-6 space-y-6">
+      <div className="bg-[#0f1117] border border-[#1e222e] rounded-t-xl rounded-b-none p-6 max-md:p-4 space-y-6">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
           <div className="max-w-2xl">
             <h2 className="font-markazi text-3xl sm:text-4xl font-medium text-white tracking-wide leading-none">
@@ -304,7 +304,7 @@ export const FindExhibitorVehiclesTab: React.FC<FindExhibitorVehiclesTabProps> =
               </select>
             </div>
 
-            <form onSubmit={handleSearchSubmit} className="md:col-span-4 flex gap-2">
+            <form onSubmit={handleSearchSubmit} className="md:col-span-4 flex gap-2 max-sm:flex-col">
               <div className="flex-1">
                 <label
                   htmlFor="exhibitor-car-search"
@@ -335,7 +335,7 @@ export const FindExhibitorVehiclesTab: React.FC<FindExhibitorVehiclesTabProps> =
               </div>
               <button
                 type="submit"
-                className="self-end min-h-[42px] px-4 py-2.5 rounded bg-[#15171e] hover:bg-[#1b1e28] border border-[#262a36] hover:border-white/35 text-xs font-semibold text-white transition cursor-pointer"
+                className="self-end max-sm:w-full min-h-[42px] max-md:min-h-[44px] px-4 py-2.5 rounded bg-[#15171e] hover:bg-[#1b1e28] border border-[#262a36] hover:border-white/35 text-xs font-semibold text-white transition cursor-pointer"
               >
                 Filtrar
               </button>
@@ -392,7 +392,7 @@ export const FindExhibitorVehiclesTab: React.FC<FindExhibitorVehiclesTabProps> =
         </div>
       ) : (
         /* Sober, Minimal Vehicle Grid (No Prices, No Badge Clutter) */
-        <div className="dg-vehicle-grid px-3 sm:px-4">
+        <div className="dg-vehicle-grid px-3 sm:px-4 max-md:px-0">
           {vehicles.map((car) => {
             const isInvited = Boolean(car.already_invited && car.invite);
             const hasImage = Boolean(car.cover_url) && !brokenImages[car.listing_id];
@@ -498,7 +498,7 @@ export const FindExhibitorVehiclesTab: React.FC<FindExhibitorVehiclesTabProps> =
         ref={dialogRef}
         aria-labelledby={dialogTitleId}
         {...({ closedby: 'any' } as any)}
-        className="w-full max-w-md rounded-xl bg-[#0f1117] text-white border border-[#262a36] p-0 shadow-2xl open:block"
+        className="w-full max-w-md max-md:w-[calc(100%-2rem)] max-md:max-h-[90dvh] max-md:overflow-y-auto rounded-xl bg-[#0f1117] text-white border border-[#262a36] p-0 shadow-2xl open:block"
       >
         {targetVehicle && selectedEvent && (
           <div>
@@ -622,7 +622,7 @@ export const FindExhibitorVehiclesTab: React.FC<FindExhibitorVehiclesTabProps> =
                     </select>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-3">
                     <div>
                       <label
                         htmlFor="invite-owner-phone"

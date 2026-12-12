@@ -157,12 +157,12 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
       <Navbar currentLang={currentLang} onLanguageChange={onLanguageChange} />
 
       {/* Editorial Hero (matching FindEventsV2.tsx) */}
-      <section className="relative pt-14 pb-12 px-4 sm:px-8 border-b border-[#1e222e] bg-gradient-to-b from-[#0d0e14] to-[#08090b]">
+      <section className="relative pt-14 pb-12 max-md:pt-8 max-md:pb-8 px-4 sm:px-8 border-b border-[#1e222e] bg-gradient-to-b from-[#0d0e14] to-[#08090b]">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="max-w-3xl">
               <div className="flex flex-wrap items-center gap-2.5">
-                <p className="font-markazi text-[1.6rem] text-zinc-400 leading-tight">
+                <p className="font-markazi text-[1.6rem] max-md:text-xl text-zinc-400 leading-tight">
                   {(organizerInfo?.name === 'Digital Garage Master Admin' ? 'Master Admin' : organizerInfo?.name) || 'De GearHead para GearHead'}
                 </p>
                 {isStaff && (
@@ -171,7 +171,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
                   </span>
                 )}
               </div>
-              <h1 className="text-4xl lg:text-4xl font-medium font-markazi text-white tracking-wide leading-tight flex items-center gap-3">
+              <h1 className="text-4xl lg:text-4xl max-md:text-3xl font-medium font-markazi text-white tracking-wide leading-tight flex items-center gap-3">
                 <BarChart2 className="w-7 h-7 shrink-0" aria-hidden="true" />
                 <span>{t.organizerPortalTitle}</span>
               </h1>
@@ -192,11 +192,11 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
       </section>
 
       {/* Action Bar */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-11 mt-6">
-        <div className="flex flex-wrap items-center justify-end gap-2">
+      <section className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-11 max-md:px-4 mt-6">
+        <div className="flex flex-wrap items-center justify-end max-md:justify-start gap-2">
           <Link
             to="/criar-evento"
-            className="px-3.5 py-2 rounded text-xs font-bold transition-all bg-[#15171e] text-white border border-white/30 hover:border-white/50 inline-flex items-center"
+            className="px-3.5 py-2 max-md:min-h-[42px] rounded text-xs font-bold transition-all bg-[#15171e] text-white border border-white/30 hover:border-white/50 inline-flex items-center"
           >
             Criar Novo Evento
           </Link>
@@ -204,7 +204,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
           <button
             type="button"
             onClick={() => setShowCortesiaModal(true)}
-            className="px-3.5 py-2 rounded text-xs font-bold transition-all bg-[#0f1117] text-zinc-300 hover:text-white border border-[#1e222e] hover:border-white/30"
+            className="px-3.5 py-2 max-md:min-h-[42px] rounded text-xs font-bold transition-all bg-[#0f1117] text-zinc-300 hover:text-white border border-[#1e222e] hover:border-white/30"
           >
             {t.cortesiaTitle}
           </button>
@@ -212,7 +212,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
           <button
             type="button"
             onClick={handleLogout}
-            className="px-3.5 py-2 rounded text-xs font-bold transition-all bg-[#0f1117] text-zinc-400 hover:text-white border border-[#1e222e] hover:border-white/30"
+            className="px-3.5 py-2 max-md:min-h-[42px] rounded text-xs font-bold transition-all bg-[#0f1117] text-zinc-400 hover:text-white border border-[#1e222e] hover:border-white/30"
           >
             Sair
           </button>
@@ -221,7 +221,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
 
       {/* Metrics Cards */}
       {data && (
-        <section className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-11 mt-8">
+        <section className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-11 max-md:px-4 mt-8 max-md:mt-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             
             {/* Revenue */}
@@ -319,7 +319,7 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
                 aria-selected={activeTab === 'events'}
                 {...(activeTab === 'events' ? ({ focusgroupstart: '' } as any) : {})}
                 onClick={() => setActiveTab('events')}
-                className={`dg-tab px-3 py-2 rounded text-xs font-bold transition-colors border ${
+                className={`dg-tab px-3 py-2 max-md:min-h-[44px] rounded text-xs font-bold transition-colors border ${
                   activeTab === 'events'
                     ? 'bg-[#15171e] text-white border-white/30'
                     : 'text-zinc-400 hover:text-white border-transparent'
@@ -404,19 +404,81 @@ export const OrganizerDashboard: React.FC<OrganizerDashboardProps> = ({ currentL
 
           {activeTab === 'roster' && (
             <div role="tabpanel" aria-labelledby="org-tab-roster">
-              <div className="bg-[#0f1117] p-6 rounded-xl border border-[#1e222e] space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="bg-[#0f1117] p-6 max-md:p-4 rounded-xl border border-[#1e222e] space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="text-sm font-black text-white uppercase tracking-wider">Compradores Recentes</h3>
                 <button
                   type="button"
                   onClick={exportRosterCSV}
-                  className="px-3 py-2 rounded text-xs font-bold transition-all bg-[#15171e] text-white border border-white/30 hover:border-white/50"
+                  className="px-3 py-2 max-md:min-h-[40px] rounded text-xs font-bold transition-all bg-[#15171e] text-white border border-white/30 hover:border-white/50"
                 >
                   {t.exportRoster}
                 </button>
               </div>
 
-              <div className="overflow-x-auto">
+              {/* Mobile Stacked Cards (< 768px) */}
+              <div className="md:hidden space-y-3">
+                {data.recent_orders.map((o: any) => (
+                  <div
+                    key={o.order_code}
+                    className="p-4 rounded-xl bg-[#151720] border border-[#1e222e] space-y-3 text-xs font-mono"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="font-bold text-white block">{o.order_code}</span>
+                        <span className="font-sans font-semibold text-sm text-white block truncate mt-0.5">
+                          {o.buyer_name}
+                        </span>
+                      </div>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#08090b] text-zinc-300 border border-[#1e222e] shrink-0">
+                        {o.payment_status}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#1e222e] text-[11px]">
+                      <div>
+                        <span className="text-zinc-500 block">Veículo</span>
+                        <span className="text-zinc-200">{o.car_model || '—'}</span>
+                      </div>
+                      <div>
+                        <span className="text-zinc-500 block">Placa</span>
+                        <span className="text-white font-bold">{o.license_plate || '—'}</span>
+                      </div>
+                      <div>
+                        <span className="text-zinc-500 block">Valor</span>
+                        <span className="text-zinc-200">R$ {o.amount_brl.toFixed(2)}</span>
+                      </div>
+                      <div>
+                        <span className="text-zinc-500 block">Portão</span>
+                        {o.checked_in ? (
+                          <span className="text-white font-bold">CHECKED-IN</span>
+                        ) : (
+                          <span className="text-zinc-400">Pendente</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-[#1e222e] flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadTicketPdf(o.order_code)}
+                        disabled={downloadingOrderCode === o.order_code}
+                        aria-label={`Baixar ingresso PDF de ${o.order_code}`}
+                        className="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-[#08090b] border border-white/20 hover:border-white/40 text-xs font-bold text-white transition disabled:opacity-50 cursor-pointer"
+                      >
+                        {downloadingOrderCode === o.order_code ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                        )}
+                        <span>Baixar PDF</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs font-mono">
                   <thead>
                     <tr className="border-b border-[#1e222e] text-zinc-400 uppercase text-[10px]">

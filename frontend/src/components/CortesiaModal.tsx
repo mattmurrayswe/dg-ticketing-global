@@ -58,8 +58,8 @@ export const CortesiaModal: React.FC<CortesiaModalProps> = ({ currentLang, event
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-md bg-dg-card border border-dg-border rounded-2xl shadow-2xl overflow-hidden animate-fadeIn my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 max-md:items-start max-md:p-3 bg-black/80 backdrop-blur-md overflow-y-auto">
+      <div className="relative w-full max-w-md bg-dg-card border border-dg-border rounded-2xl shadow-2xl overflow-hidden animate-fadeIn my-8 max-md:my-2">
         
         {/* Header */}
         <div className="bg-gradient-to-r from-dg-purple to-dg-red p-4 flex items-center justify-between">
@@ -73,7 +73,7 @@ export const CortesiaModal: React.FC<CortesiaModalProps> = ({ currentLang, event
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-6 max-md:p-4 space-y-4">
           {successMsg ? (
             <div className="bg-emerald-500/10 border border-emerald-500/30 p-6 rounded-xl text-center text-emerald-400">
               <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto mb-2" />
@@ -124,7 +124,7 @@ export const CortesiaModal: React.FC<CortesiaModalProps> = ({ currentLang, event
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-2">
                 <div>
                   <label className="text-xs font-bold text-zinc-300 block mb-1">{t.recipientEmail} *</label>
                   <input
@@ -152,7 +152,7 @@ export const CortesiaModal: React.FC<CortesiaModalProps> = ({ currentLang, event
 
               <div className="pt-2 border-t border-dg-border">
                 <span className="text-[11px] font-bold text-dg-cyan uppercase tracking-wider block mb-2">Dados do Veículo (Opcional)</span>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 max-sm:grid-cols-1 gap-2">
                   <input
                     type="text"
                     value={carMake}

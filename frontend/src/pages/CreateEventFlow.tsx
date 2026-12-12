@@ -954,21 +954,21 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
         {/* LEFT 40%: Top Globe + Editorial Text + End Logo */}
         <section
           aria-labelledby={`${uid}-hero-heading`}
-          className="relative min-w-0 bg-gradient-to-b from-[#0d0e14] to-[#08090b] border-b border-[#141720] lg:border-b-0 lg:border-r lg:border-[#141720] px-6 pt-5 pb-10 sm:px-10 lg:px-12 lg:pt-5 lg:pb-12 flex flex-col justify-start"
+          className="relative min-w-0 bg-gradient-to-b from-[#0d0e14] to-[#08090b] border-b border-[#141720] lg:border-b-0 lg:border-r lg:border-[#141720] px-6 pt-5 pb-10 sm:px-10 lg:px-12 lg:pt-5 lg:pb-12 max-md:px-4 max-md:pt-4 max-md:pb-6 flex flex-col justify-start"
         >
 
           <div className="max-w-md mx-auto lg:mx-0">
-            <div className="flex justify-end pr-4">
+            <div className="flex justify-end pr-4 max-md:pr-0 max-md:scale-75 max-md:origin-top-right">
               <RotationalGlobe size={88} />
             </div>
 
-            <p className="mt-11 font-markazi text-2xl text-zinc-200 leading-none">
+            <p className="mt-11 max-md:mt-2 font-markazi text-2xl max-md:text-xl text-zinc-200 leading-none">
               {c.heroLead}
             </p>
 
             <h1
               id={`${uid}-hero-heading`}
-              className="mt-0 text-4xl lg:text-5xl font-medium font-markazi text-white tracking-wide leading-tight"
+              className="mt-0 text-4xl lg:text-5xl max-md:text-3xl font-medium font-markazi text-white tracking-wide leading-tight"
             >
               {c.heroTitle}
             </h1>
@@ -976,7 +976,7 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
           <div>
             <ul
               role="list"
-              className="mt-12 space-y-14 font-markazi text-xl text-zinc-100 pt-1 list-none max-w-sm"
+              className="mt-12 max-md:mt-5 space-y-14 max-md:space-y-3 font-markazi text-xl max-md:text-lg text-zinc-100 pt-1 list-none max-w-sm"
             >
               {[c.heroP1, c.heroP2, c.heroP3].map((item, idx) => (
                 <li key={idx} className="flex items-start gap-2.5">
@@ -988,11 +988,11 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
               ))}
             </ul>
 
-            <div className="pt-10 flex justify-end pr-3">
+            <div className="pt-10 max-md:pt-4 flex justify-end pr-3 max-md:pr-0">
               <img
                 src="/dg-com-br.png"
                 alt="Digital Garage"
-                className="h-11 sm:h-12 w-auto object-contain block"
+                className="h-11 sm:h-12 max-md:h-8 w-auto object-contain block"
               />
             </div>
           </div>
@@ -1001,7 +1001,7 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
         {/* RIGHT 60%: Clean, Single-Column Form Workspace */}
         <section
           aria-label={stepLabel}
-          className="min-w-0 dg-parede-queimada px-6 py-10 sm:px-10 lg:pl-10 lg:pr-12 lg:py-14 flex flex-col justify-center"
+          className="min-w-0 dg-parede-queimada px-6 py-10 sm:px-10 lg:pl-10 lg:pr-12 lg:py-14 max-md:px-4 max-md:py-6 flex flex-col justify-center"
         >
           <div className="w-full max-w-lg mx-auto lg:mx-0">
             {/* Minimal Step Caption & Session Indicator */}
@@ -1661,7 +1661,7 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
                           type="button"
                           disabled={bannerUploading}
                           onClick={() => bannerInputRef.current?.click()}
-                          className="w-full rounded-md border border-dashed border-[#262a36] hover:border-white/40 bg-[#0b0d12]/90 px-4 py-4 text-left transition flex items-center justify-between gap-3 cursor-pointer disabled:opacity-50"
+                          className="w-full rounded-md border border-dashed border-[#262a36] hover:border-white/40 bg-[#0b0d12]/90 px-4 py-4 text-left transition flex items-center justify-between gap-3 max-sm:flex-col max-sm:items-start max-sm:gap-1.5 cursor-pointer disabled:opacity-50"
                         >
                           <span className="inline-flex items-center gap-2.5 text-xs font-semibold text-zinc-200">
                             {bannerUploading ? (
@@ -1725,8 +1725,8 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
                           key={idx}
                           className="p-4 rounded-md bg-[#0f1117] border border-[#1e222e] space-y-3"
                         >
-                          <div className="grid grid-cols-1 sm:grid-cols-[1fr_104px_88px_auto] gap-3 items-start">
-                            <div className="dg-field space-y-1">
+                          <div className="grid grid-cols-1 sm:grid-cols-[1fr_104px_88px_auto] max-sm:grid-cols-2 gap-3 items-start">
+                            <div className="dg-field space-y-1 max-sm:col-span-2">
                               <label
                                 htmlFor={`${uid}-tier-name-${idx}`}
                                 className="block text-[11px] font-bold text-zinc-400"
@@ -1823,7 +1823,7 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
                                 type="button"
                                 onClick={() => handleRemoveTier(idx)}
                                 aria-label={`${c.removeTier} ${idx + 1}`}
-                                className="sm:mt-[20px] min-w-[44px] min-h-[48px] inline-flex items-center justify-center rounded-md text-zinc-500 hover:text-red-400 transition cursor-pointer"
+                                className="sm:mt-[20px] min-w-[44px] min-h-[48px] max-sm:col-span-2 max-sm:justify-self-end inline-flex items-center justify-center rounded-md text-zinc-500 hover:text-red-400 transition cursor-pointer"
                               >
                                 <Trash2
                                   className="w-4 h-4"
@@ -1993,21 +1993,21 @@ export const CreateEventFlow: React.FC<CreateEventFlowProps> = ({
         </section>
       </main>
 
-      <footer className="bg-[#050608] border-t border-[#1e222e] py-8 sm:py-10 px-6 sm:px-10 lg:px-12">
+      <footer className="bg-[#050608] border-t border-[#1e222e] py-8 sm:py-10 px-6 sm:px-10 lg:px-12 max-md:px-4 max-md:py-6">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 max-md:flex-wrap max-md:gap-2.5">
             <img
               src="/dg-com-br.png"
               alt="Digital Garage"
-              className="h-11 sm:h-12 w-auto object-contain"
+              className="h-11 sm:h-12 max-md:h-8 w-auto object-contain"
             />
-            <span className="text-zinc-500 text-3xl sm:text-4xl font-[100]" aria-hidden="true">|</span>
-            <span className="font-markazi text-zinc-300 text-xl sm:text-2xl pt-1">
+            <span className="text-zinc-500 text-3xl sm:text-4xl max-md:text-2xl font-[100]" aria-hidden="true">|</span>
+            <span className="font-markazi text-zinc-300 text-xl sm:text-2xl max-md:text-lg pt-1 max-md:pt-0">
               A Plataforma do GearHead
             </span>
           </div>
 
-          <div className="flex items-center gap-7 pr-2 sm:pr-6">
+          <div className="flex items-center gap-7 pr-2 sm:pr-6 max-md:gap-5 max-md:pr-0">
             <a
               href="https://pagar.me"
               target="_blank"

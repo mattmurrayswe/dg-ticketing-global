@@ -33,7 +33,7 @@ export const GateScanner: React.FC<GateScannerProps> = ({ currentLang }) => {
   };
 
   return (
-    <div className="bg-dg-card p-6 rounded-2xl border border-dg-border shadow-2xl">
+    <div className="bg-dg-card p-6 max-md:p-4 rounded-2xl border border-dg-border shadow-2xl">
       <div className="flex items-center gap-3 mb-4">
         <div className="p-2.5 rounded-xl bg-dg-red/20 border border-dg-red/40 text-dg-red">
           <Scan className="w-6 h-6" />
@@ -44,7 +44,7 @@ export const GateScanner: React.FC<GateScannerProps> = ({ currentLang }) => {
         </div>
       </div>
 
-      <form onSubmit={handleScan} className="flex gap-2">
+      <form onSubmit={handleScan} className="flex gap-2 max-sm:flex-col">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-3.5" />
           <input
@@ -58,7 +58,7 @@ export const GateScanner: React.FC<GateScannerProps> = ({ currentLang }) => {
         <button
           type="submit"
           disabled={loading || !code.trim()}
-          className="px-6 py-3 bg-dg-red hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition flex items-center gap-2 shadow-lg shadow-red-600/30 disabled:opacity-50"
+          className="px-6 py-3 max-sm:w-full max-sm:justify-center max-md:min-h-[48px] bg-dg-red hover:bg-red-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition flex items-center gap-2 shadow-lg shadow-red-600/30 disabled:opacity-50"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : t.validateTicket}
         </button>
@@ -76,7 +76,7 @@ export const GateScanner: React.FC<GateScannerProps> = ({ currentLang }) => {
                   <p className="text-xs text-emerald-300">Portão Central • Check-in realizado às {result.checked_in_at}</p>
                 </div>
               </div>
-              <div className="mt-3 pt-3 border-t border-emerald-500/30 grid grid-cols-2 gap-2 text-xs font-mono text-zinc-200">
+              <div className="mt-3 pt-3 border-t border-emerald-500/30 grid grid-cols-2 max-sm:grid-cols-1 gap-2 text-xs font-mono text-zinc-200">
                 <div>Comprador: <strong className="text-white">{result.buyer_name}</strong></div>
                 <div>Ingresso: <strong className="text-dg-cyan">{result.tier_name}</strong></div>
                 {result.car_info && <div className="col-span-2">Veículo: <strong className="text-dg-gold">{result.car_info}</strong></div>}

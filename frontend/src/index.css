@@ -291,3 +291,17 @@ dialog::backdrop {
   grid-template-rows: subgrid;
   row-gap: 0;
 }
+
+/* Mobile-only (< 768px) iOS auto-zoom prevention & touch target polish */
+@media (max-width: 767px) {
+  .dg-select {
+    font-size: 1rem;
+    min-height: 44px;
+  }
+
+  input:not([type="checkbox"], [type="radio"]),
+  textarea,
+  select {
+    font-size: max(1rem, 1em);
+  }
+}

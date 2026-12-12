@@ -5,18 +5,21 @@ from fastapi.responses import Response
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.config.settings import SMTP_PASS, SMTP_USER
+from app.config.settings import SMTP_PASS, SMTP_USER, STRIPE_PUBLISHABLE_KEY
 from app.db.database import get_db
 from app.db.models import Coupon, Event, TicketOrder, TicketTier
 from app.services.email_service import send_ticket_email
 from app.services.infinitepay_service import (
-    create_infinitepay_checkout,
     default_currency_for_event,
     infer_event_country,
     is_brazilian_event,
-    verify_infinitepay_payment,
 )
-from app.services.stripe_service import create_stripe_checkout_session, verify_stripe_session
+from app.services.stripe_service import (
+    create_stripe_payment_intent,
+    has_live_stripe_keys,
+    verify_stripe_payment_intent,
+    verify_stripe_session,
+)
 from app.services.ticket_pdf_service import generate_ticket_pdf, generate_ticket_qr_base64
 from app.services.push_service import send_ticket_sold_push
 from app.services.whatsapp_service import send_whatsapp_notification
@@ -62,6 +65,15 @@ def _to_brl_equivalent(amount: float, currency: str) -> float:
     return round(amount, 2)
 
 
+@router.get("/stripe-config")
+def get_stripe_config():
+    """Returns Stripe publishable key for embedded on-page Payment Element."""
+    return {
+        "publishable_key": STRIPE_PUBLISHABLE_KEY,
+        "configured": has_live_stripe_keys(),
+    }
+
+
 @router.post("/create")
 def create_checkout(req: CheckoutRequest, db: Session = Depends(get_db)):
     tier = db.query(TicketTier).filter(TicketTier.id == req.ticket_tier_id).first()
@@ -80,22 +92,17 @@ def create_checkout(req: CheckoutRequest, db: Session = Depends(get_db)):
 
     is_br = is_brazilian_event(country=event.country, city=event.city, location=event.location)
 
-    # Enforce regional gateway & currency rules:
-    # - BRL (and Brazilian events by default) -> InfinitePay (BRL, PIX or Credit Card)
-    # - International USD/EUR -> Stripe (USD or EUR, International Card / Apple Pay / Google Pay)
+    # Unified on-page Stripe Payment Element for all currencies (BRL with PIX + Card, EUR/USD with Card + Wallets)
     requested_cur = (req.currency or "").upper()
-    if requested_cur == "BRL" or (is_br and requested_cur not in ("USD", "EUR")):
-        gateway = "infinitepay"
+    if requested_cur in ("BRL", "USD", "EUR"):
+        currency = requested_cur
+    elif is_br:
         currency = "BRL"
-        payment_method = req.payment_method if req.payment_method in ("pix", "credit_card") else "pix"
     else:
-        gateway = "stripe"
-        currency = (
-            requested_cur
-            if requested_cur in ("USD", "EUR")
-            else default_currency_for_event(country=event.country, city=event.city, location=event.location)
-        )
-        payment_method = "credit_card"
+        currency = default_currency_for_event(country=event.country, city=event.city, location=event.location)
+
+    gateway = "stripe"
+    payment_method = req.payment_method if (currency == "BRL" and req.payment_method in ("pix", "credit_card")) else "credit_card"
 
     subtotal_currency = _tier_price_for_currency(tier, currency)
     discount_currency = 0.0
@@ -161,36 +168,13 @@ def create_checkout(req: CheckoutRequest, db: Session = Depends(get_db)):
     payment_payload: dict = {}
     if total_currency == 0:
         payment_payload = {
-            "provider": f"{gateway}_free",
+            "provider": "stripe_free",
+            "gateway": "stripe",
+            "client_secret": None,
             "checkout_url": None,
         }
-    elif gateway == "infinitepay":
-        inf_res = create_infinitepay_checkout(
-            order_code=order_code,
-            item_title=f"{event.title} - {tier.name}",
-            amount_brl=total_amount_brl,
-            buyer_name=order.buyer_name,
-            buyer_email=order.buyer_email,
-            buyer_phone=order.buyer_phone,
-            payment_method=payment_method,
-            cpf_cnpj=order.cpf_cnpj,
-        )
-        order.infinitepay_slug = inf_res.get("slug")
-        order.checkout_url = inf_res.get("checkout_url")
-        order.pix_qr_code = inf_res.get("pix_qr_code_base64")
-        order.pix_copy_paste = inf_res.get("pix_copy_paste")
-        db.commit()
-
-        payment_payload = {
-            "provider": inf_res.get("provider", "infinitepay"),
-            "gateway": "infinitepay",
-            "slug": order.infinitepay_slug,
-            "checkout_url": order.checkout_url,
-            "pix_copy_paste": order.pix_copy_paste,
-            "pix_qr_code_base64": order.pix_qr_code,
-        }
     else:
-        stripe_res = create_stripe_checkout_session(
+        stripe_res = create_stripe_payment_intent(
             order_code=order_code,
             ticket_title=f"{event.title} - {tier.name}",
             amount=total_currency,
@@ -198,15 +182,18 @@ def create_checkout(req: CheckoutRequest, db: Session = Depends(get_db)):
             buyer_email=order.buyer_email,
             event_slug=event.slug,
         )
-        order.stripe_session_id = stripe_res.get("session_id")
+        order.stripe_session_id = stripe_res.get("payment_intent_id")
         order.checkout_url = stripe_res.get("checkout_url")
         db.commit()
 
         payment_payload = {
             "provider": stripe_res.get("provider", "stripe"),
             "gateway": "stripe",
-            "session_id": order.stripe_session_id,
-            "checkout_url": order.checkout_url,
+            "payment_intent_id": stripe_res.get("payment_intent_id"),
+            "client_secret": stripe_res.get("client_secret"),
+            "publishable_key": stripe_res.get("publishable_key"),
+            "demo_mode": stripe_res.get("demo_mode", False),
+            "checkout_url": stripe_res.get("checkout_url"),
         }
 
     order_data = _build_order_ticket_payload(order, event, tier)
@@ -308,6 +295,7 @@ def _get_order_entities(order_code: str, db: Session):
 class VerifyPaymentRequest(BaseModel):
     provider: Optional[str] = None
     session_id: Optional[str] = None
+    payment_intent_id: Optional[str] = None
     slug: Optional[str] = None
     transaction_nsu: Optional[str] = None
     demo: Optional[str] = None
@@ -323,20 +311,17 @@ def verify_order_payment(
 
     if order.payment_status != "paid":
         marked_paid = False
+        pi_id = req.payment_intent_id or (
+            order.stripe_session_id if order.stripe_session_id and order.stripe_session_id.startswith("pi_") else None
+        )
         if req.demo in ("stripe_paid", "infinitepay_paid"):
             marked_paid = True
-        elif req.session_id:
-            check = verify_stripe_session(req.session_id)
+        elif pi_id and not pi_id.startswith("pi_demo_"):
+            check = verify_stripe_payment_intent(pi_id)
             if check.get("paid"):
                 marked_paid = True
-        elif (order.payment_provider == "infinitepay" or req.provider == "infinitepay") and (
-            req.slug or req.transaction_nsu or order.infinitepay_slug
-        ):
-            check = verify_infinitepay_payment(
-                order_code=order.order_code,
-                slug=req.slug or order.infinitepay_slug,
-                transaction_nsu=req.transaction_nsu,
-            )
+        elif req.session_id:
+            check = verify_stripe_session(req.session_id)
             if check.get("paid"):
                 marked_paid = True
 

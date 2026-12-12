@@ -67,16 +67,16 @@ export const TicketPassModal: React.FC<TicketPassModalProps> = ({ currentLang, o
   const qrImageSrc = orderData?.ticket_qr_base64 || orderData?.pix_qr_code_base64;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md overflow-y-auto font-figtree">
-      <div className="relative w-full max-w-lg bg-gradient-to-b from-[#0b0c11] to-[#08090b] border border-[#1e222e] rounded-2xl shadow-2xl overflow-hidden animate-fadeIn my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 max-md:items-start max-md:p-3 bg-black/90 backdrop-blur-md overflow-y-auto font-figtree">
+      <div className="relative w-full max-w-lg bg-gradient-to-b from-[#0b0c11] to-[#08090b] border border-[#1e222e] rounded-2xl shadow-2xl overflow-hidden animate-fadeIn my-8 max-md:my-2">
 
         {/* Top Header (Landing & Criar Evento Typography + .dg-parede-queimada gradient) */}
-        <div className="dg-parede-queimada border-b border-[#1e222e] px-6 pt-6 pb-4 text-center relative">
+        <div className="dg-parede-queimada border-b border-[#1e222e] px-6 max-md:px-4 pt-6 pb-4 max-md:pt-5 text-center relative">
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute top-4 right-4 text-zinc-400 hover:text-white bg-black/40 p-1.5 rounded-full transition"
+            className="absolute top-4 right-4 max-md:top-3 max-md:right-3 max-md:min-w-[44px] max-md:min-h-[44px] max-md:inline-flex max-md:items-center max-md:justify-center text-zinc-400 hover:text-white bg-black/40 p-1.5 rounded-full transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -101,9 +101,9 @@ export const TicketPassModal: React.FC<TicketPassModalProps> = ({ currentLang, o
         </div>
 
         {/* Ticket Body */}
-        <div className="px-6 pt-7 pb-6 space-y-4">
+        <div className="px-6 pt-7 pb-6 max-md:px-4 max-md:pt-5 max-md:pb-5 space-y-4">
           {/* Date & Venue */}
-          <div className="grid grid-cols-2 gap-3 text-xs">
+          <div className="grid grid-cols-2 max-md:grid-cols-1 gap-3 text-xs">
             <div className="bg-[#151720] p-3 rounded-xl border border-[#1e222e] flex items-start gap-2.5">
               <Calendar className="w-4 h-4 text-zinc-400 mt-0.5 shrink-0" />
               <div>
@@ -159,9 +159,9 @@ export const TicketPassModal: React.FC<TicketPassModalProps> = ({ currentLang, o
 
           {/* Perforated Boarding-Pass Divider */}
           <div className="relative py-2 flex items-center">
-            <div className="w-5 h-5 rounded-full bg-[#08090b] border border-[#1e222e] -ml-9 shrink-0" />
+            <div className="w-5 h-5 rounded-full bg-[#08090b] border border-[#1e222e] -ml-9 max-md:-ml-7 shrink-0" />
             <div className="w-full border-t border-dashed border-[#1e222e]" />
-            <div className="w-5 h-5 rounded-full bg-[#08090b] border border-[#1e222e] -mr-9 shrink-0" />
+            <div className="w-5 h-5 rounded-full bg-[#08090b] border border-[#1e222e] -mr-9 max-md:-mr-7 shrink-0" />
           </div>
 
           {/* QR Code Container */}
@@ -170,11 +170,11 @@ export const TicketPassModal: React.FC<TicketPassModalProps> = ({ currentLang, o
               <img
                 src={qrImageSrc}
                 alt="QR Code Ticket"
-                className="w-44 h-44 rounded-xl border-4 border-white shadow-lg mb-3 bg-white"
+                className="w-44 h-44 max-md:w-36 max-md:h-36 rounded-xl border-4 border-white shadow-lg mb-3 bg-white"
               />
             ) : (
-              <div className="w-44 h-44 bg-white p-2 rounded-xl flex items-center justify-center mb-3">
-                <QrCode className="w-32 h-32 text-black" />
+              <div className="w-44 h-44 max-md:w-36 max-md:h-36 bg-white p-2 rounded-xl flex items-center justify-center mb-3">
+                <QrCode className="w-32 h-32 max-md:w-24 max-md:h-24 text-black" />
               </div>
             )}
             <span className="text-xs font-mono font-bold text-zinc-200 uppercase tracking-widest">
@@ -194,12 +194,12 @@ export const TicketPassModal: React.FC<TicketPassModalProps> = ({ currentLang, o
               {pdfLoading ? 'Gerando PDF...' : t.downloadPdf}
             </button>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 max-sm:grid-cols-1 gap-2">
               <button
                 type="button"
                 onClick={handleSendEmail}
                 disabled={emailStatus === 'sending'}
-                className="py-2.5 px-2 bg-[#151720] hover:bg-zinc-800 text-zinc-200 border border-[#1e222e] font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5"
+                className="py-2.5 px-2 max-md:min-h-[44px] bg-[#151720] hover:bg-zinc-800 text-zinc-200 border border-[#1e222e] font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5"
               >
                 {emailStatus === 'sending' ? (
                   <Loader2 className="w-4 h-4 text-zinc-300 animate-spin" />
@@ -218,7 +218,7 @@ export const TicketPassModal: React.FC<TicketPassModalProps> = ({ currentLang, o
               <button
                 type="button"
                 onClick={handleSendWhatsApp}
-                className="py-2.5 px-2 bg-[#0b0d12] hover:bg-zinc-900 text-zinc-200 border border-[#1e222e] font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5"
+                className="py-2.5 px-2 max-md:min-h-[44px] bg-[#0b0d12] hover:bg-zinc-900 text-zinc-200 border border-[#1e222e] font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5"
               >
                 <MessageSquare className="w-4 h-4 text-zinc-300 shrink-0" />
                 <span className="truncate">{waSent ? 'Abrindo...' : 'WhatsApp'}</span>
@@ -227,7 +227,7 @@ export const TicketPassModal: React.FC<TicketPassModalProps> = ({ currentLang, o
               <button
                 type="button"
                 onClick={handlePrint}
-                className="py-2.5 px-2 bg-[#151720] hover:bg-zinc-800 text-zinc-200 border border-[#1e222e] font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5"
+                className="py-2.5 px-2 max-md:min-h-[44px] bg-[#151720] hover:bg-zinc-800 text-zinc-200 border border-[#1e222e] font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5"
               >
                 <Printer className="w-4 h-4 text-zinc-300 shrink-0" />
                 <span className="truncate">Imprimir</span>

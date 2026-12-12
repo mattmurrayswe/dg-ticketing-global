@@ -88,12 +88,21 @@ export const verifyOrderPayment = async (
   params: {
     provider?: string | null;
     session_id?: string | null;
+    payment_intent_id?: string | null;
     slug?: string | null;
     transaction_nsu?: string | null;
     demo?: string | null;
   }
 ) => {
   const resp = await api.post(`/checkout/order/${encodeURIComponent(orderCode)}/verify`, params);
+  return resp.data;
+};
+
+export const getStripeConfig = async (): Promise<{
+  publishable_key: string;
+  configured: boolean;
+}> => {
+  const resp = await api.get('/checkout/stripe-config');
   return resp.data;
 };
 

@@ -14,7 +14,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ currentLang,
       <button
         type="button"
         onClick={() => onLanguageChange('pt')}
-        className={`px-[0.280rem] py-0.5 rounded text-[11px] font-bold transition-all flex items-center gap-1 ${
+        className={`px-[0.280rem] py-0.5 max-md:px-2 max-md:min-h-[36px] rounded text-[11px] font-bold transition-all flex items-center gap-1 ${
           currentLang === 'pt' ? 'text-white font-extrabold shadow-sm' : 'text-zinc-400 hover:text-white'
         }`}
       >
@@ -25,7 +25,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ currentLang,
       <button
         type="button"
         onClick={() => onLanguageChange('en')}
-        className={`px-[0.280rem] py-0.5 rounded text-[11px] font-bold transition-all flex items-center gap-1 ${
+        className={`px-[0.280rem] py-0.5 max-md:px-2 max-md:min-h-[36px] rounded text-[11px] font-bold transition-all flex items-center gap-1 ${
           currentLang === 'en' ? 'text-white font-extrabold shadow-sm' : 'text-zinc-400 hover:text-white'
         }`}
       >
@@ -36,7 +36,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ currentLang,
       <button
         type="button"
         onClick={() => onLanguageChange('it')}
-        className={`px-[0.280rem] py-0.5 rounded text-[11px] font-bold transition-all flex items-center gap-1 ${
+        className={`px-[0.280rem] py-0.5 max-md:px-2 max-md:min-h-[36px] rounded text-[11px] font-bold transition-all flex items-center gap-1 ${
           currentLang === 'it' ? 'text-white font-extrabold shadow-sm' : 'text-zinc-400 hover:text-white'
         }`}
       >

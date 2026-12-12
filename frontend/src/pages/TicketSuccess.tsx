@@ -17,6 +17,7 @@ export const TicketSuccess: React.FC<TicketSuccessProps> = ({ currentLang, onLan
   const orderCode = searchParams.get('order_code') || searchParams.get('order_nsu');
   const provider = searchParams.get('provider');
   const sessionId = searchParams.get('session_id');
+  const paymentIntentId = searchParams.get('payment_intent');
   const slug = searchParams.get('slug') || searchParams.get('invoice_slug');
   const transactionNsu = searchParams.get('transaction_nsu');
   const demo = searchParams.get('demo');
@@ -30,11 +31,14 @@ export const TicketSuccess: React.FC<TicketSuccessProps> = ({ currentLang, onLan
       return;
     }
 
-    const shouldVerify = Boolean(sessionId || slug || transactionNsu || demo || provider);
+    const shouldVerify = Boolean(
+      sessionId || paymentIntentId || slug || transactionNsu || demo || provider
+    );
     const request = shouldVerify
       ? verifyOrderPayment(orderCode, {
           provider,
           session_id: sessionId,
+          payment_intent_id: paymentIntentId,
           slug,
           transaction_nsu: transactionNsu,
           demo,
@@ -45,7 +49,7 @@ export const TicketSuccess: React.FC<TicketSuccessProps> = ({ currentLang, onLan
       .then((res) => setOrderData(res))
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
-  }, [orderCode, provider, sessionId, slug, transactionNsu, demo]);
+  }, [orderCode, provider, sessionId, paymentIntentId, slug, transactionNsu, demo]);
 
   return (
     <div className="min-h-screen bg-[#08090b] text-white flex flex-col font-sans">

@@ -14,7 +14,8 @@ INFINITEPAY_API_URL = os.getenv("INFINITEPAY_API_URL", "https://api.checkout.inf
 # Legacy PIX fallback key (kept for backward webhook compatibility)
 PAGARME_API_KEY = os.getenv("PAGARME_API_KEY", "")
 
-# International Events Gateway — Stripe Checkout
+# International & Brazilian On-Page Gateway — Stripe (Card, Apple Pay, Google Pay & PIX)
+STRIPE_PUBLISHABLE_KEY = os.getenv("STRIPE_PUBLISHABLE_KEY", "")
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
 

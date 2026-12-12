@@ -123,7 +123,7 @@ export const StaffEventLinksPanel: React.FC<StaffEventLinksPanelProps> = ({
   };
 
   return (
-    <div className="bg-[#0f1117] p-6 rounded-xl border border-[#1e222e] space-y-5">
+    <div className="bg-[#0f1117] p-6 max-md:p-4 rounded-xl border border-[#1e222e] space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
@@ -153,11 +153,85 @@ export const StaffEventLinksPanel: React.FC<StaffEventLinksPanelProps> = ({
         </div>
       </div>
 
+      {/* Mobile Stacked Event Cards (< 768px) */}
+      <div className="md:hidden space-y-3">
+        {filteredEvents.length === 0 ? (
+          <div className="py-8 px-3 text-center text-zinc-500 text-xs font-sans">
+            {c.empty}
+          </div>
+        ) : (
+          filteredEvents.map((ev) => {
+            const displayUrl = `digitalgarage.com.br/eventos/${ev.slug}`;
+            const isCopied = copiedSlug === ev.slug;
+            return (
+              <div
+                key={ev.id}
+                className="p-4 rounded-xl bg-[#151720] border border-[#1e222e] space-y-3 text-xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm text-white">{ev.title}</div>
+                    <div className="text-zinc-400 mt-0.5">
+                      {ev.organizer_name || 'Digital Garage'}
+                      {ev.organizer_organization ? ` · ${ev.organizer_organization}` : ''}
+                    </div>
+                  </div>
+                  {ev.status && (
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-[#08090b] text-zinc-300 border border-[#1e222e] shrink-0">
+                      {ev.status}
+                    </span>
+                  )}
+                </div>
+
+                <div className="font-mono text-[11px] text-zinc-400 space-y-1">
+                  <div>{ev.date} · {ev.city}</div>
+                  <Link
+                    to={`/eventos/${ev.slug}`}
+                    className="block text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 break-all"
+                  >
+                    {displayUrl}
+                  </Link>
+                </div>
+
+                <div className="pt-2 border-t border-[#1e222e] grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(ev.slug)}
+                    aria-label={`${c.copy}: ${ev.title}`}
+                    className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-[#08090b] border border-white/20 hover:border-white/40 text-xs font-bold text-white transition cursor-pointer"
+                  >
+                    {isCopied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                        <span>{c.copied}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{c.copy}</span>
+                      </>
+                    )}
+                  </button>
+                  <Link
+                    to={`/eventos/${ev.slug}`}
+                    aria-label={`${c.open}: ${ev.title}`}
+                    className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-[#0b0d12] border border-[#1e222e] hover:border-white/30 text-xs font-bold text-zinc-200 hover:text-white transition"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{c.open}</span>
+                  </Link>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
       <div
         tabIndex={0}
         role="region"
         aria-label={c.heading}
-        className="overflow-x-auto"
+        className="hidden md:block overflow-x-auto"
       >
         <table className="w-full text-left text-xs font-mono">
           <thead>

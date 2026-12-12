@@ -179,11 +179,11 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
       <Navbar currentLang={currentLang} onLanguageChange={onLanguageChange} />
 
       {/* Editorial Hero Section matching LandingPage.tsx */}
-      <section className="relative pt-14 pb-12 px-4 sm:px-8 border-b border-[#1e222e] bg-gradient-to-b from-[#0d0e14] to-[#08090b]">
+      <section className="relative pt-14 pb-12 max-md:pt-8 max-md:pb-8 px-4 sm:px-8 border-b border-[#1e222e] bg-gradient-to-b from-[#0d0e14] to-[#08090b]">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-3 mb-1">
-              <p className="font-markazi text-[1.6rem] text-zinc-400 leading-tight">
+              <p className="font-markazi text-[1.6rem] max-md:text-xl text-zinc-400 leading-tight">
                 {(organizerInfo?.name === 'Digital Garage Master Admin' ? 'Master Admin' : organizerInfo?.name) || 'De GearHead para GearHead'}
               </p>
               <span className="px-2.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold uppercase">
@@ -196,11 +196,11 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
               )}
             </div>
 
-            <h1 className="text-4xl lg:text-5xl font-medium font-markazi text-white tracking-wide mb-2 leading-tight">
+            <h1 className="text-4xl lg:text-5xl max-md:text-3xl font-medium font-markazi text-white tracking-wide mb-2 leading-tight">
               {t.organizerPortalTitle}
             </h1>
 
-            <p className="font-markazi text-xl text-zinc-400 max-w-2xl leading-snug mb-6">
+            <p className="font-markazi text-xl max-md:text-lg text-zinc-400 max-w-2xl leading-snug mb-6">
               Gestão financeira de bilheteria, repasse antecipado, check-in no
               portão e criação de novos eventos automotivos.
             </p>
@@ -209,7 +209,7 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 to="/criar-evento"
-                className="underline underline-offset-4 decoration-zinc-700 border-2 border-[#1e222e] hover:border-white/40 rounded-md px-6 py-2 font-markazi text-xl bg-gradient-to-tr from-black to-[#0f1117] text-white transition inline-flex items-center"
+                className="underline underline-offset-4 decoration-zinc-700 border-2 border-[#1e222e] hover:border-white/40 rounded-md px-6 py-2 max-md:min-h-[44px] font-markazi text-xl bg-gradient-to-tr from-black to-[#0f1117] text-white transition inline-flex items-center"
               >
                 + Criar Novo Evento
               </Link>
@@ -217,7 +217,7 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
               <button
                 type="button"
                 onClick={() => setShowCortesiaModal(true)}
-                className="px-4 py-2.5 bg-[#151720] hover:bg-zinc-800 text-white border border-[#1e222e] font-bold rounded-md text-xs uppercase tracking-wider transition inline-flex items-center gap-2"
+                className="px-4 py-2.5 max-md:min-h-[44px] bg-[#151720] hover:bg-zinc-800 text-white border border-[#1e222e] font-bold rounded-md text-xs uppercase tracking-wider transition inline-flex items-center gap-2"
               >
                 <Gift className="w-4 h-4 text-white" aria-hidden="true" />
                 {t.cortesiaTitle}
@@ -226,7 +226,7 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="px-3.5 py-2.5 bg-[#151720] hover:bg-red-500/20 text-zinc-400 hover:text-red-400 border border-[#1e222e] rounded-md transition inline-flex items-center gap-1.5 text-xs font-bold"
+                className="px-3.5 py-2.5 max-md:min-h-[44px] bg-[#151720] hover:bg-red-500/20 text-zinc-400 hover:text-red-400 border border-[#1e222e] rounded-md transition inline-flex items-center gap-1.5 text-xs font-bold"
                 title="Sair da Conta"
                 aria-label="Sair da Conta"
               >
@@ -253,7 +253,7 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
         </div>
       </section>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-10 space-y-10">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-10 max-md:py-6 space-y-10 max-md:space-y-7">
         {/* Metrics Overview */}
         {loading && !data ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -374,7 +374,7 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
                         aria-selected={activeTab === 'events'}
                         {...(activeTab === 'events' ? ({ focusgroupstart: '' } as any) : {})}
                         onClick={() => setActiveTab('events')}
-                        className={`dg-tab px-4 py-2 rounded-lg text-xs font-bold transition-colors flex items-center gap-2 ${
+                        className={`dg-tab px-4 py-2 max-md:min-h-[44px] rounded-lg text-xs font-bold transition-colors flex items-center gap-2 ${
                           activeTab === 'events'
                             ? 'bg-white text-black'
                             : 'text-zinc-400 hover:text-white'
@@ -479,7 +479,7 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
 
                 {activeTab === 'roster' && (
                   <div role="tabpanel" aria-labelledby="orgv2-tab-roster">
-                  <div className="bg-[#0f1117] p-6 rounded-2xl border border-[#1e222e] space-y-4">
+                  <div className="bg-[#0f1117] p-6 max-md:p-4 rounded-2xl border border-[#1e222e] space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <h2 className="text-lg text-white">
                         Relação Recente de Compradores
@@ -487,14 +487,65 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
                       <button
                         type="button"
                         onClick={exportRosterCSV}
-                        className="px-4 py-2 bg-[#151720] hover:bg-zinc-800 text-white border border-[#1e222e] font-bold rounded-lg text-xs transition flex items-center gap-2"
+                        className="px-4 py-2 max-md:min-h-[40px] bg-[#151720] hover:bg-zinc-800 text-white border border-[#1e222e] font-bold rounded-lg text-xs transition flex items-center gap-2"
                       >
                         <Download className="w-4 h-4" aria-hidden="true" />{' '}
                         {t.exportRoster}
                       </button>
                     </div>
 
-                    <div className="overflow-x-auto">
+                    {/* Mobile Stacked Cards (< 768px) */}
+                    <div className="md:hidden space-y-3">
+                      {data.recent_orders.map((o: any) => (
+                        <div
+                          key={o.order_code}
+                          className="p-4 rounded-xl bg-[#151720] border border-[#1e222e] space-y-3 text-xs font-mono"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="font-bold text-white block">{o.order_code}</span>
+                              <span className="font-sans font-semibold text-sm text-white block truncate mt-0.5">
+                                {o.buyer_name}
+                              </span>
+                            </div>
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase shrink-0 ${
+                                o.payment_status === 'paid'
+                                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                  : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                              }`}
+                            >
+                              {o.payment_status}
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#1e222e] text-[11px]">
+                            <div>
+                              <span className="text-zinc-500 block">Veículo</span>
+                              <span className="text-zinc-200">{o.car_model || '—'}</span>
+                            </div>
+                            <div>
+                              <span className="text-zinc-500 block">Placa</span>
+                              <span className="text-white font-bold">{o.license_plate || '—'}</span>
+                            </div>
+                            <div>
+                              <span className="text-zinc-500 block">Valor</span>
+                              <span className="text-zinc-200">R$ {o.amount_brl.toFixed(2)}</span>
+                            </div>
+                            <div>
+                              <span className="text-zinc-500 block">Portão</span>
+                              {o.checked_in ? (
+                                <span className="text-emerald-400 font-bold">CHECKED-IN</span>
+                              ) : (
+                                <span className="text-zinc-500">Pendente</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="hidden md:block overflow-x-auto">
                       <table className="w-full text-left text-xs font-mono">
                         <thead>
                           <tr className="border-b border-[#1e222e] text-zinc-400 uppercase text-[10px]">
@@ -574,7 +625,7 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
 
               {/* Active Events Strip with Quick Share */}
               {events.length > 0 && (
-                <section className="rounded-2xl bg-[#0f1117] border border-[#1e222e] p-6 sm:p-8 space-y-5">
+                <section className="rounded-2xl bg-[#0f1117] border border-[#1e222e] p-6 sm:p-8 max-md:p-4 space-y-5">
                   <div>
                     <h2 className="text-2xl text-white">
                       Eventos Ativos & Links de Venda
@@ -589,7 +640,7 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
                     {events.map((ev) => (
                       <div
                         key={ev.id}
-                        className="p-4 rounded-xl bg-[#151720]/70 border border-[#1e222e] flex items-center justify-between gap-4"
+                        className="p-4 rounded-xl bg-[#151720]/70 border border-[#1e222e] flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-stretch"
                       >
                         <div className="flex items-center gap-3.5 min-w-0">
                           <img
@@ -621,7 +672,7 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
                         <button
                           type="button"
                           onClick={() => handleCopyEventLink(ev.slug)}
-                          className="px-3 py-2 rounded-lg bg-[#0f1117] border border-[#1e222e] hover:border-zinc-600 text-xs font-mono text-zinc-300 hover:text-white inline-flex items-center gap-1.5 shrink-0 transition"
+                          className="px-3 py-2 rounded-lg bg-[#0f1117] border border-[#1e222e] hover:border-zinc-600 text-xs font-mono text-zinc-300 hover:text-white inline-flex items-center gap-1.5 shrink-0 transition max-sm:w-full max-sm:justify-center max-sm:min-h-[42px]"
                         >
                           {copiedSlug === ev.slug ? (
                             <>
@@ -648,14 +699,14 @@ export const OrganizerDashboardV2: React.FC<OrganizerDashboardV2Props> = ({
       {/* Footer matching LandingPage.tsx */}
       <footer className="mt-auto bg-[#050608] border-t border-[#1e222e] py-8 px-4 sm:px-8 text-xs text-zinc-500 font-mono">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 max-md:flex-wrap max-md:gap-2.5">
             <img
               src="/dg-com-br.png"
               alt="Digital Garage"
-              className="h-10 sm:h-12 w-auto object-contain"
+              className="h-10 sm:h-12 max-md:h-8 w-auto object-contain"
             />
-            <span className="text-zinc-400 text-4xl font-[100] pb-1">|</span>
-            <h3 className="font-markazi text-white text-[1.4rem] sm:text-[1.6rem] pt-2">
+            <span className="text-zinc-400 text-4xl max-md:text-2xl font-[100] pb-1">|</span>
+            <h3 className="font-markazi text-white text-[1.4rem] sm:text-[1.6rem] max-md:text-xl pt-2 max-md:pt-0">
               A Plataforma do GearHead
             </h3>
           </div>

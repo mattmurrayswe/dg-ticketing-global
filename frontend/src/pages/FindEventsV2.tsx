@@ -154,14 +154,14 @@ export const FindEventsV2: React.FC<FindEventsV2Props> = ({
       <Navbar currentLang={currentLang} onLanguageChange={onLanguageChange} />
 
       {/* Editorial Hero (styled after LandingPage.tsx) */}
-      <section className="relative pt-14 pb-12 px-4 sm:px-8 border-b border-[#1e222e] bg-gradient-to-b from-[#0d0e14] to-[#08090b]">
+      <section className="relative pt-14 pb-12 max-md:pt-8 max-md:pb-8 px-4 sm:px-8 border-b border-[#1e222e] bg-gradient-to-b from-[#0d0e14] to-[#08090b]">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="max-w-3xl">
-              <p className="font-markazi text-[1.6rem] text-zinc-400 leading-tight">
+              <p className="font-markazi text-[1.6rem] max-md:text-xl text-zinc-400 leading-tight">
                 {c.eyebrow}
               </p>
-              <h1 className="text-4xl lg:text-4xl font-medium font-markazi text-white tracking-wide leading-tight">
+              <h1 className="text-4xl lg:text-4xl max-md:text-3xl font-medium font-markazi text-white tracking-wide leading-tight">
                 {c.title}
               </h1>
               <p className="font-markazi text-lg text-zinc-400 max-w-xl leading-snug">
@@ -236,7 +236,7 @@ export const FindEventsV2: React.FC<FindEventsV2Props> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${org.name} ${c.visitInstagram}`}
-                      className="w-32 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-[#0f1117] border border-[#1e222e] text-xs font-mono text-zinc-300 hover:text-white transition"
+                      className="w-32 max-md:w-full max-md:min-h-[44px] inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-[#0f1117] border border-[#1e222e] text-xs font-mono text-zinc-300 hover:text-white transition"
                     >
                       <span>{c.visitInstagram}</span>
                       <ExternalLink
@@ -247,7 +247,7 @@ export const FindEventsV2: React.FC<FindEventsV2Props> = ({
                   )}
                   <Link
                     to={`/eventos/${org.eventSlug}`}
-                    className="w-32 inline-flex items-center justify-center py-1.5 px-3 rounded-lg bg-[#0f1117] border border-[#1e222e] text-xs font-mono text-zinc-300 hover:text-white transition"
+                    className="w-32 max-md:w-full max-md:min-h-[44px] inline-flex items-center justify-center py-1.5 px-3 rounded-lg bg-[#0f1117] border border-[#1e222e] text-xs font-mono text-zinc-300 hover:text-white transition"
                   >
                     {c.buyTicket}
                   </Link>
@@ -285,7 +285,7 @@ export const FindEventsV2: React.FC<FindEventsV2Props> = ({
             />
             <Link
               to="/criar-evento"
-              className="underline underline-offset-4 decoration-zinc-700 border-2 border-[#1e222e] hover:border-dg-cyan/50 rounded-md px-5 py-2 font-markazi text-xl bg-gradient-to-tr from-black to-[#0f1117] text-white transition"
+              className="underline underline-offset-4 decoration-zinc-700 border-2 border-[#1e222e] hover:border-dg-cyan/50 rounded-md px-5 py-2 font-markazi text-xl bg-gradient-to-tr from-black to-[#0f1117] text-white transition max-md:w-full max-md:min-h-[44px] max-md:inline-flex max-md:items-center max-md:justify-center"
             >
               {c.createEvent}
             </Link>
@@ -296,14 +296,14 @@ export const FindEventsV2: React.FC<FindEventsV2Props> = ({
       {/* Footer matching LandingPage.tsx */}
       <footer className="mt-auto bg-[#050608] border-t border-[#1e222e] py-8 px-4 sm:px-8 text-xs text-zinc-500 font-mono">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 max-md:flex-wrap max-md:gap-2.5">
             <img
               src="/dg-com-br.png"
               alt="Digital Garage"
-              className="h-10 sm:h-12 w-auto object-contain"
+              className="h-10 sm:h-12 max-md:h-8 w-auto object-contain"
             />
-            <span className="text-zinc-400 text-4xl font-[100] pb-1">|</span>
-            <h3 className="font-markazi text-white text-[1.4rem] sm:text-[1.6rem] pt-2">
+            <span className="text-zinc-400 text-4xl max-md:text-2xl font-[100] pb-1">|</span>
+            <h3 className="font-markazi text-white text-[1.4rem] sm:text-[1.6rem] max-md:text-xl pt-2 max-md:pt-0">
               A Plataforma do GearHead
             </h3>
           </div>

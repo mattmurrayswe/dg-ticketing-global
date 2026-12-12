@@ -69,27 +69,27 @@ export const LandingPage: React.FC<LandingPageProps> = ({ currentLang, onLanguag
       <Navbar currentLang={currentLang} onLanguageChange={onLanguageChange} />
 
       {/* Hero Section */}
-      <section className="relative pt-[9.8rem] pb-[9.1rem] px-4 text-center overflow-hidden border-b border-[#1e222e] bg-gradient-to-b from-[#0d0e14] to-[#08090b]">
+      <section className="relative pt-[9.8rem] pb-[9.1rem] max-md:pt-14 max-md:pb-14 px-4 text-center overflow-hidden border-b border-[#1e222e] bg-gradient-to-b from-[#0d0e14] to-[#08090b]">
         {/* Neon Ambient Lighting */}
         {/* <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-96 bg-dg-cyan/5 rounded-full blur-3xl pointer-events-none" /> */}
 
-          <p className='font-markazi text-[1.7rem] text-zinc-400'>
+          <p className='font-markazi text-[1.7rem] max-md:text-xl text-zinc-400'>
             De GearHead para GearHead
           </p>
-          <h1 className="text-4xl lg:text-5xl font-medium font-markazi text-white tracking-wide mb-2 max-w-4xl mx-auto leading-tight">
+          <h1 className="text-4xl lg:text-5xl max-md:text-3xl font-medium font-markazi text-white tracking-wide mb-2 max-w-4xl mx-auto leading-tight">
             O Emissor de Ingressos dos Eventos Automotivos.
           </h1>
-          <p className='font-markazi text-xl max-w-2xl mx-auto text-zinc-400 mb-2'>
+          <p className='font-markazi text-xl max-md:text-lg max-w-2xl mx-auto text-zinc-400 mb-2'>
             Repasses antecipados de pagamentos, encontre o publico que está procurando pelo seu evento, maior alcance para seu evento automotivo.
           </p>
           <Link
-            className='font-markazi text-2xl underline underline-offset-4'
+            className='font-markazi text-2xl underline underline-offset-4 max-md:inline-flex max-md:items-center max-md:min-h-[44px]'
             to={"/criar-evento"}
           >
               Criar Novo Evento
           </Link>
 
-          <div className="flex flex-wrap items-center justify-center mt-8 pl-[450px]">
+          <div className="flex flex-wrap items-center justify-center mt-8 pl-[450px] max-md:pl-0 max-md:gap-2">
             {/* Pagar.me Logo Card */}
             <div className="opacity-100 px-4 py-3.5 rounded-xl flex items-center justify-center cursor-pointer">
               <a className='cursor-pointer' href="http://pagar.me" target="_blank" rel="noopener noreferrer">
@@ -116,8 +116,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ currentLang, onLanguag
       </section>
 
       {/* Vantagens Section */}
-      <section className="pb-12 pt-14 px-32 space-y-16 bg-[#0f1117] border-b border-[#1e222e]">
-        <div className='flex items-start justify-between gap-8'>
+      <section className="pb-12 pt-14 px-32 max-md:px-4 max-md:py-10 space-y-16 max-md:space-y-10 bg-[#0f1117] border-b border-[#1e222e]">
+        <div className='flex items-start justify-between gap-8 max-md:flex-col-reverse max-md:gap-5'>
           <div className='flex flex-col'>
             <h2 className='text-2xl'>
               Repasses Antecipados
@@ -128,13 +128,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ currentLang, onLanguag
           </div>
           <RotationalGlobe />
         </div>
-        <div className='flex flex-col w-full text-end'>
-          <h2 className='text-2xl -mb-3'>
+        <div className='flex flex-col w-full text-end max-md:text-left'>
+          <h2 className='text-2xl -mb-3 max-md:mb-2'>
             Público GearHead
           </h2>
-          <div className='w-full flex justify-end'>
+          <div className='w-full flex justify-end max-md:justify-start'>
             <p className='max-w-[650px] text-zinc-400'>
-              A <img src="/dg-com-br.png" alt="digitalgarage.com.br" className="inline-block h-10 align-bottom pr-2 pl-1" /> é uma plataforma focada no mercado automotivo, temos classificados, aplicativo FIPE, ferramentas para intermediadores e lojistas automotivos, importação veicular. Ao emitir conosco você acessa um público altamente segmentado e interessado em Car Meets, expandido seu evento.
+              A <img src="/dg-com-br.png" alt="digitalgarage.com.br" className="inline-block h-10 max-md:h-7 align-bottom pr-2 pl-1" /> é uma plataforma focada no mercado automotivo, temos classificados, aplicativo FIPE, ferramentas para intermediadores e lojistas automotivos, importação veicular. Ao emitir conosco você acessa um público altamente segmentado e interessado em Car Meets, expandido seu evento.
             </p>
           </div>
         </div>
@@ -155,13 +155,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ currentLang, onLanguag
 
       {/* Featured Events & Powered by Digital Garage Gallery */}
       <section className="border-b bg-[#0f1117] border-[#1e222e] flex flex-col lg:flex-row items-stretch justify-between">
-        <div className="w-full lg:w-[59%] px-8 md:px-14 lg:px-16 pt-8 pb-12 flex flex-col">
+        <div className="w-full lg:w-[59%] px-8 md:px-14 lg:px-16 max-md:px-4 pt-8 pb-12 flex flex-col">
           {/* Rotational Globe */}
           <div className="flex justify-start">
             <RotationalGlobe />
           </div>
 
-          <div className="my-auto py-8 grid grid-cols-2 gap-x-2 gap-y-20 items-center">
+          <div className="my-auto py-8 grid grid-cols-2 gap-x-2 gap-y-20 max-md:gap-x-4 max-md:gap-y-10 items-center">
             {[
               {
                 name: 'IDOLZ',
@@ -240,7 +240,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ currentLang, onLanguag
         </div>
 
         <img
-          className="w-full lg:w-[41%] object-cover"
+          className="w-full lg:w-[41%] object-cover max-md:max-h-72"
           src="/dg-photo-scanning.png"
           alt="Digital Garage Gate Scanning"
         />
@@ -248,15 +248,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ currentLang, onLanguag
 
       {/* Footer */}
       <footer className="mt-auto bg-[#050608] border-t border-[#1e222e] py-8 px-4 text-center text-xs text-zinc-500 font-mono">
-        <div className="max-w-5xl mx-56 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4 pt-8  ">
-            <img src="/dg-com-br.png" alt="Digital Garage" className="h-12 w-auto object-contain" />
-            <span className='text-zinc-400 text-5xl font-[100] pb-1'>|</span>
-            <h3 className='font-markazi text-white text-[1.6rem] pt-5'>A Plataforma do GearHead</h3>
+        <div className="max-w-5xl mx-56 max-md:mx-0 max-md:max-w-none flex flex-wrap items-center justify-between gap-4 max-md:flex-col max-md:items-start max-md:gap-8">
+          <div className="flex items-center gap-4 pt-8 max-md:pt-0 max-md:flex-wrap max-md:gap-2.5">
+            <img src="/dg-com-br.png" alt="Digital Garage" className="h-12 max-md:h-8 w-auto object-contain" />
+            <span className='text-zinc-400 text-5xl max-md:text-3xl font-[100] pb-1'>|</span>
+            <h3 className='font-markazi text-white text-[1.6rem] pt-5 max-md:text-xl max-md:pt-1'>A Plataforma do GearHead</h3>
           </div>
-          <div className="font-sans px-24 pt-4">
+          <div className="font-sans px-24 pt-4 max-md:px-0 max-md:pt-0">
             <h3 className='mb-2 text-start text-white text-xl'>+ Produtos</h3>
-            <div className='pl-7 flex flex-col text-start text-base font-bold underline underline-offset-1'>
+            <div className='pl-7 max-md:pl-0 flex flex-col text-start text-base font-bold underline underline-offset-1 max-md:gap-1.5'>
               <Link to="/privacy" className="w-full text-zinc-400 hover:text-white">Index</Link>
               <Link to="/terms" className="w-full text-zinc-400 hover:text-white">Classificados</Link>
               <Link to="/terms" className="w-full text-zinc-400 hover:text-white">Wanted</Link>

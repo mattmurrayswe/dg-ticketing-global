@@ -3,11 +3,13 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   fetchEvents,
   createCheckout,
+  verifyOrderPayment,
   CarMeetEvent,
   TicketTier,
 } from '../services/api';
 import { Language, translations } from '../i18n/translations';
 import { CouponInput } from '../components/CouponInput';
+import { StripeOnPagePayment } from '../components/StripeOnPagePayment';
 import { TicketPassModal } from '../components/TicketPassModal';
 import { Navbar } from '../components/Navbar';
 import {
@@ -17,9 +19,7 @@ import {
   Calendar,
   Car,
   Check,
-  Copy,
   CreditCard,
-  ExternalLink,
   Globe,
   Loader2,
   Lock,
@@ -318,41 +318,45 @@ const checkoutCopy = {
     eyebrow: 'De GearHead para GearHead',
     backEvents: 'Voltar para Encontre Eventos',
     selectEventHeading: 'Escolha o Evento',
-    brGatewayBadge: 'Evento Nacional · InfinitePay',
-    intlGatewayBadge: 'Evento Internacional · Stripe',
+    brGatewayBadge: 'Checkout na Página · PIX & Cartão',
+    intlGatewayBadge: 'Checkout na Página · Stripe Global',
     step1Title: '1. Categoria do Ingresso',
     step2Title: '2. Credenciamento do Veículo Expositor',
     step3Title: '3. Dados do Comprador',
-    step4Title: '4. Pagamento Oficial',
+    step4Title: '4. Pagamento na Página (Stripe)',
     exhibitorBadge: 'Expositor',
     spectatorDesc: 'Credencial individual para acesso ao evento',
     spotsLeft: 'vagas restantes',
-    cpfOptional: 'CPF / CNPJ (opcional — recibo InfinitePay)',
-    brPaymentLead: 'Eventos no Brasil são processados com repasse imediato via InfinitePay.',
+    cpfOptional: 'CPF / CNPJ (opcional — exigido para PIX)',
+    brPaymentLead:
+      'Pagamento processado diretamente nesta página via Stripe (PIX, Cartão de Crédito, Apple Pay e Google Pay).',
     intlPaymentLead:
-      'Eventos internacionais são processados globalmente via Stripe Checkout.',
+      'Pagamento processado diretamente nesta página via Stripe (Cartão Internacional, Apple Pay e Google Pay).',
     pixTitle: 'PIX Instantâneo',
-    pixDesc: 'QR Code imediato e confirmação automática InfinitePay',
-    brCardTitle: 'Cartão de Crédito',
-    brCardDesc: 'Checkout seguro InfinitePay em Real (R$) com parcelamento',
+    pixDesc: 'QR Code PIX exibido na própria página com confirmação automática',
+    brCardTitle: 'Cartão · Apple Pay · Google Pay',
+    brCardDesc: 'Preencha os dados do cartão aqui mesmo sem sair do site',
     stripeCardTitle: 'Cartão Internacional · Apple Pay · Google Pay',
-    stripeCardDesc: 'Ambiente criptografado Stripe para eventos internacionais',
+    stripeCardDesc: 'Checkout embarcado Stripe — finalize sem sair desta página',
     summaryEyebrow: '• Resumo do Ingresso',
-    passPreviewBadgeBr: 'INFINITEPAY · BRASIL',
+    passPreviewBadgeBr: 'STRIPE · PIX & CARTÃO',
     passPreviewBadgeIntl: 'STRIPE · INTERNATIONAL',
     subtotalLabel: 'Subtotal',
     discountLabel: 'Desconto',
-    encryptedFooterBr: 'Processamento Oficial Brasil',
-    encryptedFooterIntl: 'Global Encrypted Checkout',
-    payPixCta: 'Gerar PIX InfinitePay',
-    payInfiniteCardCta: 'Pagar na InfinitePay',
-    payStripeCta: 'Pagar com Stripe',
-    cancelledBanner: 'O pagamento externo foi cancelado. Seus dados continuam preenchidos caso queira concluir.',
+    encryptedFooterBr: 'Pagamento Direto na Página',
+    encryptedFooterIntl: 'On-Page Encrypted Checkout',
+    payPixCta: 'Continuar para PIX na Página',
+    payInfiniteCardCta: 'Continuar para Pagamento',
+    payStripeCta: 'Continuar para Pagamento',
+    cancelledBanner: 'O pagamento foi cancelado. Seus dados continuam preenchidos caso queira concluir.',
     eventNotFound: 'Evento não encontrado.',
-    pixReadyBadge: '• Aguardando Pagamento PIX · InfinitePay',
-    pixReadyTitle: 'Escaneie o QR Code Oficial',
-    openHostedCheckout: 'Abrir Link Seguro InfinitePay',
+    pixReadyBadge: '• Finalize o Pagamento Abaixo',
+    pixReadyTitle: 'Pagamento Seguro na Página',
+    openHostedCheckout: 'Simular Pagamento Confirmado (Modo Demo)',
     viewIssuedPass: 'Visualizar Ingresso Emitido',
+    demoNotice:
+      'Modo demonstração ativo (configure STRIPE_PUBLISHABLE_KEY e STRIPE_SECRET_KEY no .env para exibir o formulário real do Stripe aqui).',
+    editOrderDetails: 'Alterar dados / cupom',
     makeError: 'Informe a marca do veículo.',
     modelError: 'Informe o modelo do veículo.',
     plateError: 'Informe a placa do veículo.',
@@ -364,40 +368,45 @@ const checkoutCopy = {
     eyebrow: 'From GearHead to GearHead',
     backEvents: 'Back to Car Meet Events',
     selectEventHeading: 'Select Event',
-    brGatewayBadge: 'Brazilian Event · InfinitePay',
-    intlGatewayBadge: 'International Event · Stripe',
+    brGatewayBadge: 'On-Page Checkout · PIX & Card',
+    intlGatewayBadge: 'On-Page Checkout · Stripe Global',
     step1Title: '1. Ticket Category',
     step2Title: '2. Exhibitor Vehicle Registration',
     step3Title: '3. Buyer Credentials',
-    step4Title: '4. Official Payment',
+    step4Title: '4. On-Page Payment (Stripe)',
     exhibitorBadge: 'Exhibitor',
     spectatorDesc: 'Individual admission pass for event access',
     spotsLeft: 'spots left',
     cpfOptional: 'Tax ID / CPF (optional)',
-    brPaymentLead: 'Brazilian events are processed exclusively through InfinitePay in BRL.',
-    intlPaymentLead: 'International events are processed globally through Stripe Checkout.',
+    brPaymentLead:
+      'Processed directly on this page via Stripe (PIX, Credit Card, Apple Pay & Google Pay).',
+    intlPaymentLead:
+      'Processed directly on this page via Stripe (International Card, Apple Pay & Google Pay).',
     pixTitle: 'Instant PIX',
-    pixDesc: 'Instant QR Code and automatic confirmation via InfinitePay',
-    brCardTitle: 'Credit Card (BRL)',
-    brCardDesc: 'Hosted InfinitePay checkout with installment support',
+    pixDesc: 'On-page PIX QR Code with automatic pass confirmation',
+    brCardTitle: 'Card · Apple Pay · Google Pay',
+    brCardDesc: 'Enter card details right here without leaving the site',
     stripeCardTitle: 'International Card · Apple Pay · Google Pay',
-    stripeCardDesc: 'Encrypted multi-currency Stripe Checkout session',
+    stripeCardDesc: 'Embedded Stripe Payment Element — no external redirect',
     summaryEyebrow: '• Official Pass Summary',
-    passPreviewBadgeBr: 'INFINITEPAY · BRAZIL',
+    passPreviewBadgeBr: 'STRIPE · PIX & CARD',
     passPreviewBadgeIntl: 'STRIPE · INTERNATIONAL',
     subtotalLabel: 'Subtotal',
     discountLabel: 'Discount',
-    encryptedFooterBr: 'Official Brazil Gateway',
-    encryptedFooterIntl: 'Global Encrypted Checkout',
-    payPixCta: 'Pay via InfinitePay PIX',
-    payInfiniteCardCta: 'Pay with InfinitePay',
-    payStripeCta: 'Pay with Stripe',
+    encryptedFooterBr: 'On-Page Encrypted Checkout',
+    encryptedFooterIntl: 'On-Page Encrypted Checkout',
+    payPixCta: 'Continue to On-Page PIX',
+    payInfiniteCardCta: 'Continue to Payment',
+    payStripeCta: 'Continue to Payment',
     cancelledBanner: 'Payment was cancelled. You can review your details and try again.',
     eventNotFound: 'Event not found.',
-    pixReadyBadge: '• Awaiting PIX Payment · InfinitePay',
-    pixReadyTitle: 'Scan Official PIX QR Code',
-    openHostedCheckout: 'Open InfinitePay Checkout Link',
+    pixReadyBadge: '• Complete Payment Below',
+    pixReadyTitle: 'On-Page Secure Payment',
+    openHostedCheckout: 'Simulate Confirmed Payment (Demo Mode)',
     viewIssuedPass: 'Open Official Pass',
+    demoNotice:
+      'Demo mode active (set STRIPE_PUBLISHABLE_KEY and STRIPE_SECRET_KEY in .env to render the live Stripe form here).',
+    editOrderDetails: 'Edit details / coupon',
     makeError: 'Enter the vehicle make.',
     modelError: 'Enter the vehicle model.',
     plateError: 'Enter the vehicle license plate.',
@@ -409,40 +418,45 @@ const checkoutCopy = {
     eyebrow: 'Da GearHead a GearHead',
     backEvents: 'Torna agli Eventi',
     selectEventHeading: 'Seleziona Evento',
-    brGatewayBadge: 'Evento Brasile · InfinitePay',
-    intlGatewayBadge: 'Evento Internazionale · Stripe',
+    brGatewayBadge: 'Checkout in Pagina · PIX & Carta',
+    intlGatewayBadge: 'Checkout in Pagina · Stripe Global',
     step1Title: '1. Categoria Biglietto',
     step2Title: '2. Registrazione Veicolo Espositore',
     step3Title: '3. Dati Acquirente',
-    step4Title: '4. Pagamento Ufficiale',
+    step4Title: '4. Pagamento in Pagina (Stripe)',
     exhibitorBadge: 'Espositore',
     spectatorDesc: 'Pass individuale per l’accesso all’evento',
     spotsLeft: 'posti rimasti',
     cpfOptional: 'CPF / Codice Fiscale (opzionale)',
-    brPaymentLead: 'Gli eventi in Brasile sono elaborati tramite InfinitePay (BRL).',
-    intlPaymentLead: 'Gli eventi internazionali sono elaborati tramite Stripe Checkout.',
+    brPaymentLead:
+      'Elaborato direttamente su questa pagina tramite Stripe (PIX, Carta, Apple Pay e Google Pay).',
+    intlPaymentLead:
+      'Elaborato direttamente su questa pagina tramite Stripe (Carta Internazionale, Apple Pay e Google Pay).',
     pixTitle: 'PIX Istantaneo',
-    pixDesc: 'Codice QR immediato tramite InfinitePay',
-    brCardTitle: 'Carta di Credito (BRL)',
-    brCardDesc: 'Checkout sicuro InfinitePay',
+    pixDesc: 'QR Code PIX mostrato direttamente su questa pagina',
+    brCardTitle: 'Carta · Apple Pay · Google Pay',
+    brCardDesc: 'Inserisci i dati della carta qui senza uscire dal sito',
     stripeCardTitle: 'Carta Internazionale · Apple Pay · Google Pay',
-    stripeCardDesc: 'Sessione crittografata Stripe Checkout',
+    stripeCardDesc: 'Stripe Payment Element integrato — nessun reindirizzamento',
     summaryEyebrow: '• Riepilogo Pass Ufficiale',
-    passPreviewBadgeBr: 'INFINITEPAY · BRASILE',
+    passPreviewBadgeBr: 'STRIPE · PIX & CARTA',
     passPreviewBadgeIntl: 'STRIPE · INTERNATIONAL',
     subtotalLabel: 'Subtotale',
     discountLabel: 'Sconto',
-    encryptedFooterBr: 'Gateway Ufficiale Brasile',
-    encryptedFooterIntl: 'Checkout Globale Crittografato',
-    payPixCta: 'Paga con PIX InfinitePay',
-    payInfiniteCardCta: 'Paga con InfinitePay',
-    payStripeCta: 'Paga con Stripe',
+    encryptedFooterBr: 'Checkout Crittografato in Pagina',
+    encryptedFooterIntl: 'Checkout Crittografato in Pagina',
+    payPixCta: 'Continua con PIX in Pagina',
+    payInfiniteCardCta: 'Continua al Pagamento',
+    payStripeCta: 'Continua al Pagamento',
     cancelledBanner: 'Il pagamento è stato annullato. Puoi riprovare quando vuoi.',
     eventNotFound: 'Evento non trovato.',
-    pixReadyBadge: '• In attesa di pagamento PIX · InfinitePay',
-    pixReadyTitle: 'Scansiona il QR Code PIX',
-    openHostedCheckout: 'Apri Link InfinitePay',
+    pixReadyBadge: '• Completa il Pagamento Qui Sotto',
+    pixReadyTitle: 'Pagamento Sicuro in Pagina',
+    openHostedCheckout: 'Simula Pagamento Confermato (Demo)',
     viewIssuedPass: 'Visualizza Pass Ufficiale',
+    demoNotice:
+      'Modalità demo attiva (configura STRIPE_PUBLISHABLE_KEY e STRIPE_SECRET_KEY in .env per mostrare il modulo Stripe reale).',
+    editOrderDetails: 'Modifica dati / coupon',
     makeError: 'Inserisci la marca del veicolo.',
     modelError: 'Inserisci il modello del veicolo.',
     plateError: 'Inserisci la targa del veicolo.',
@@ -496,17 +510,25 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [discountBrl, setDiscountBrl] = useState<number>(0);
 
-  // Submission & Order State
+  // Submission & On-Page Stripe Payment State
   const [eventsLoading, setEventsLoading] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [demoConfirmLoading, setDemoConfirmLoading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [orderResult, setOrderResult] = useState<any | null>(null);
   const [showPassModal, setShowPassModal] = useState(false);
-  const [copiedPix, setCopiedPix] = useState(false);
+  const stripePaymentSectionRef = useRef<HTMLDivElement>(null);
 
-  const isBrazilian = isBrazilianEventClient(selectedEvent);
   const isUsingBrl = currency === 'BRL';
-  const activeGateway: 'infinitepay' | 'stripe' = isUsingBrl ? 'infinitepay' : 'stripe';
+  const hasLiveStripeIntent = Boolean(
+    orderResult?.payment_details?.client_secret &&
+      orderResult?.payment_details?.publishable_key
+  );
+  const isDemoOrderPending = Boolean(
+    orderResult &&
+      orderResult.payment_status !== 'paid' &&
+      orderResult?.payment_details?.demo_mode
+  );
 
   usePostInteractionValidation(
     formRef,
@@ -644,19 +666,6 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
         currency: effectiveCurrency,
       });
 
-      const checkoutUrl: string | undefined = res?.payment_details?.checkout_url;
-      const hasInlinePixQr = Boolean(
-        isUsingBrl &&
-          effectiveMethod === 'pix' &&
-          (res?.payment_details?.pix_qr_code_base64 || res?.payment_details?.pix_copy_paste)
-      );
-
-      // Redirect immediately to Stripe (International) or hosted InfinitePay Checkout
-      if (checkoutUrl && !hasInlinePixQr) {
-        window.location.assign(checkoutUrl);
-        return;
-      }
-
       const enriched = {
         ...res,
         event_slug: selectedEvent.slug,
@@ -673,9 +682,17 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
         license_plate: plate.trim() ? plate.trim().toUpperCase() : undefined,
       };
       setOrderResult(enriched);
-      if (!hasInlinePixQr) {
+
+      // If 100% free via coupon, show official pass immediately on-page
+      if (res?.payment_status === 'paid') {
         setShowPassModal(true);
+        return;
       }
+
+      // Scroll smoothly to the embedded on-page Stripe Payment Element
+      requestAnimationFrame(() => {
+        stripePaymentSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
     } catch (err: any) {
       setSubmitError(
         err?.response?.data?.detail ||
@@ -687,11 +704,20 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
     }
   };
 
-  const copyPixToClipboard = () => {
-    if (orderResult?.payment_details?.pix_copy_paste) {
-      navigator.clipboard.writeText(orderResult.payment_details.pix_copy_paste);
-      setCopiedPix(true);
-      setTimeout(() => setCopiedPix(false), 3000);
+  const handleDemoConfirm = async () => {
+    if (!orderResult?.order_code || demoConfirmLoading) return;
+    setDemoConfirmLoading(true);
+    try {
+      const verified = await verifyOrderPayment(orderResult.order_code, {
+        provider: 'stripe',
+        demo: 'stripe_paid',
+      });
+      setOrderResult({ ...orderResult, ...verified });
+      setShowPassModal(true);
+    } catch (err: any) {
+      setSubmitError(err?.response?.data?.detail || err?.message || 'Erro ao confirmar pedido demo.');
+    } finally {
+      setDemoConfirmLoading(false);
     }
   };
 
@@ -699,7 +725,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
   const inputClass =
     'dg-control w-full bg-[#0b0d12]/90 border border-[#262a36] rounded-md px-3.5 py-2.5 text-white placeholder:text-zinc-500 transition';
   const primaryEditorialBtnClass =
-    'w-full underline underline-offset-4 decoration-zinc-700 border-2 border-[#1e222e] hover:border-white/40 rounded-md px-6 py-3 font-markazi text-2xl bg-gradient-to-tr from-black to-[#0f1117] hover:from-[#0f1117] hover:to-[#181b24] text-white transition inline-flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white min-h-[54px]';
+    'w-full underline underline-offset-4 decoration-zinc-700 border-2 border-[#1e222e] hover:border-white/40 rounded-md px-6 py-3 max-md:px-4 font-markazi text-2xl max-md:text-xl max-md:leading-tight bg-gradient-to-tr from-black to-[#0f1117] hover:from-[#0f1117] hover:to-[#181b24] text-white transition inline-flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white min-h-[54px]';
   const secondaryMonoBtnClass =
     'border border-[#1e222e] hover:border-white/30 rounded-md px-4 py-2.5 text-xs font-bold bg-[#0f1117] hover:bg-[#151720] text-zinc-200 hover:text-white transition inline-flex items-center justify-center gap-2 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white min-h-[44px]';
 
@@ -716,8 +742,8 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
       <div ref={announcerRef} aria-live="polite" className="visually-hidden" />
 
       {/* Editorial Hero Header (matches LandingPage, OrganizerDashboard & FindEventsV2) */}
-      <section className="relative pt-10 pb-10 px-4 sm:px-8 border-b border-[#1e222e] bg-gradient-to-b from-[#0d0e14] to-[#08090b]">
-        <div className="max-w-6xl mx-auto space-y-6">
+      <section className="relative pt-10 pb-10 max-md:pt-6 max-md:pb-6 px-4 sm:px-8 border-b border-[#1e222e] bg-gradient-to-b from-[#0d0e14] to-[#08090b]">
+        <div className="max-w-6xl mx-auto space-y-6 max-md:space-y-4">
           {/* Top Breadcrumb & Gateway Pill */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
@@ -752,12 +778,12 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                   {c.eyebrow}
                 </p>
 
-                <h1 className="text-4xl lg:text-5xl font-medium font-markazi text-white tracking-wide leading-tight">
+                <h1 className="text-4xl lg:text-5xl max-md:text-3xl font-medium font-markazi text-white tracking-wide leading-tight">
                   {selectedEvent.title}
                 </h1>
 
                 {selectedEvent.description && (
-                  <p className="font-markazi text-xl text-zinc-400 max-w-2xl leading-snug">
+                  <p className="font-markazi text-xl max-md:text-lg text-zinc-400 max-w-2xl leading-snug">
                     {selectedEvent.description}
                   </p>
                 )}
@@ -767,7 +793,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                     <Calendar className="w-3.5 h-3.5 text-zinc-400 shrink-0" aria-hidden="true" />
                     <span>{selectedEvent.date}</span>
                   </span>
-                  <span className="text-zinc-600" aria-hidden="true">
+                  <span className="text-zinc-600 max-md:hidden" aria-hidden="true">
                     |
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -780,7 +806,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
               {/* Event Emblem / Banner + Monochrome Rotational Globe */}
               <div className="flex items-center gap-5 shrink-0">
                 {selectedEvent.banner_url && (
-                  <div className="w-36 h-24 sm:w-44 sm:h-28 rounded-xl bg-[#0b0d12] border border-[#1e222e] overflow-hidden flex items-center justify-center shrink-0">
+                  <div className="w-36 h-24 sm:w-44 sm:h-28 max-md:w-full max-md:h-32 rounded-xl bg-[#0b0d12] border border-[#1e222e] overflow-hidden flex items-center justify-center shrink-0">
                     <img
                       src={selectedEvent.banner_url}
                       alt={selectedEvent.title}
@@ -843,7 +869,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[10px] font-exo font-bold uppercase tracking-wider text-zinc-400">
-                            {evIsBr ? 'BR · InfinitePay' : `${ev.country || 'INTL'} · Stripe`}
+                            {evIsBr ? 'BR · Stripe PIX & Cartão' : `${ev.country || 'INTL'} · Stripe`}
                           </span>
                         </div>
                         <p className="text-sm font-bold text-white truncate mt-0.5">{ev.title}</p>
@@ -860,7 +886,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
 
       {/* Main Checkout Split Workspace */}
       {selectedEvent && (
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-10">
+        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-10 max-md:py-6">
           {wasCancelled && (
             <div
               role="status"
@@ -879,7 +905,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
             className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
           >
             {/* LEFT 7 COLS: .dg-parede-queimada Form Workspace (mirrors Criar Evento) */}
-            <div className="lg:col-span-7 dg-parede-queimada rounded-2xl border border-[#1e222e] p-6 sm:p-8 space-y-8">
+            <div className="lg:col-span-7 dg-parede-queimada rounded-2xl border border-[#1e222e] p-6 sm:p-8 max-md:p-4 space-y-8 max-md:space-y-6">
               {/* STEP 1: TICKET TIER SELECTION */}
               <fieldset className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -905,7 +931,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                           }
                         }}
                         aria-pressed={currency === cur}
-                        className={`px-3 py-1 rounded text-xs font-mono font-bold transition cursor-pointer ${
+                        className={`px-3 py-1 max-md:min-h-[38px] max-md:px-2.5 rounded text-xs font-mono font-bold transition cursor-pointer ${
                           currency === cur
                             ? 'bg-white text-[#08090b]'
                             : 'text-zinc-400 hover:text-white'
@@ -944,7 +970,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                               : 'bg-[#0b0d12]/90 border-[#1e222e] hover:border-zinc-600'
                           }`}
                         >
-                          <div className="flex items-start justify-between gap-4">
+                          <div className="flex items-start justify-between gap-4 max-sm:flex-col max-sm:gap-2">
                             <div className="space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <span
@@ -971,7 +997,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                               </p>
                             </div>
 
-                            <div className="text-right shrink-0">
+                            <div className="text-right shrink-0 max-sm:text-left max-sm:pl-6">
                               <span className="text-lg font-black text-white font-mono block">
                                 {formatMoney(getTierAmount(tierItem, currency), currency)}
                               </span>
@@ -1270,8 +1296,11 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                 )}
               </fieldset>
 
-              {/* STEP 4: REGIONAL PAYMENT GATEWAY (InfinitePay for Brazil / Stripe for International) */}
-              <fieldset className="space-y-4 pt-6 border-t border-[#1e222e]">
+              {/* STEP 4: ON-PAGE STRIPE PAYMENT (PIX, Card, Apple Pay & Google Pay) */}
+              <fieldset
+                ref={stripePaymentSectionRef as any}
+                className="space-y-4 pt-6 border-t border-[#1e222e]"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <legend className="font-righteous text-lg text-white tracking-wide">
                     {selectedTier?.requires_car_specs
@@ -1279,28 +1308,76 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                       : `3. ${t.paymentMethodTitle}`}
                   </legend>
 
-                  {activeGateway === 'infinitepay' ? (
-                    <img
-                      src="/infinitepay-logo.svg"
-                      alt="InfinitePay"
-                      className="h-5 w-auto object-contain opacity-95"
-                    />
-                  ) : (
-                    <img
-                      src="/stripe-logo.png"
-                      alt="Stripe"
-                      className="h-6 w-auto object-contain brightness-0 invert opacity-95"
-                    />
-                  )}
+                  <img
+                    src="/stripe-logo.png"
+                    alt="Stripe"
+                    className="h-6 w-auto object-contain brightness-0 invert opacity-95"
+                  />
                 </div>
 
                 <p className="text-xs text-zinc-400">
                   {isUsingBrl ? c.brPaymentLead : c.intlPaymentLead}
                 </p>
 
-                {isUsingBrl ? (
+                {hasLiveStripeIntent ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2 text-xs font-mono text-zinc-400">
+                      <span>Pedido #{orderResult.order_code}</span>
+                      <button
+                        type="button"
+                        onClick={() => setOrderResult(null)}
+                        className="underline underline-offset-4 text-zinc-300 hover:text-white cursor-pointer"
+                      >
+                        {c.editOrderDetails}
+                      </button>
+                    </div>
+                    <StripeOnPagePayment
+                      publishableKey={orderResult.payment_details.publishable_key}
+                      clientSecret={orderResult.payment_details.client_secret}
+                      paymentIntentId={orderResult.payment_details.payment_intent_id}
+                      orderCode={orderResult.order_code}
+                      totalFormatted={formatMoney(totalDisplay, currency)}
+                      buyerName={name.trim()}
+                      buyerEmail={email.trim()}
+                      currentLang={currentLang}
+                      onPaymentConfirmed={(verifiedOrder) => {
+                        setOrderResult({ ...orderResult, ...verifiedOrder });
+                        setShowPassModal(true);
+                      }}
+                    />
+                  </div>
+                ) : isDemoOrderPending ? (
+                  <div className="p-4 sm:p-5 rounded-xl bg-gradient-to-tr from-black to-[#151720] border border-white/50 space-y-4">
+                    <div className="space-y-1">
+                      <p className="font-markazi text-xl text-zinc-300 leading-none">
+                        {c.pixReadyBadge}
+                      </p>
+                      <p className="text-xs text-zinc-300 leading-relaxed">{c.demoNotice}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={handleDemoConfirm}
+                        disabled={demoConfirmLoading}
+                        className="px-5 py-2.5 bg-white hover:bg-zinc-200 text-[#08090b] font-bold rounded-md text-xs uppercase tracking-wider transition inline-flex items-center gap-2 cursor-pointer"
+                      >
+                        {demoConfirmLoading && (
+                          <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                        )}
+                        <span>{c.openHostedCheckout}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setOrderResult(null)}
+                        className="text-xs font-mono underline underline-offset-4 text-zinc-400 hover:text-white cursor-pointer"
+                      >
+                        {c.editOrderDetails}
+                      </button>
+                    </div>
+                  </div>
+                ) : isUsingBrl ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    {/* Option 1: PIX via InfinitePay */}
+                    {/* Option 1: PIX via Stripe */}
                     <div className="relative">
                       <input
                         id={`${uid}-pay-pix`}
@@ -1331,16 +1408,16 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                         <p className="text-[11px] text-zinc-400 leading-relaxed">{c.pixDesc}</p>
                         <div className="pt-2 border-t border-[#1e222e] flex items-center justify-between">
                           <img
-                            src="/infinitepay-logo.svg"
-                            alt="InfinitePay"
-                            className="h-4 w-auto object-contain opacity-85"
+                            src="/stripe-logo.png"
+                            alt="Stripe"
+                            className="h-4 w-auto object-contain brightness-0 invert opacity-85"
                           />
-                          <span className="text-[10px] font-mono text-zinc-400">BRL · 24/7</span>
+                          <span className="text-[10px] font-mono text-zinc-400">BRL · Na Página</span>
                         </div>
                       </label>
                     </div>
 
-                    {/* Option 2: Credit Card via InfinitePay */}
+                    {/* Option 2: Card / Apple Pay / Google Pay via Stripe */}
                     <div className="relative">
                       <input
                         id={`${uid}-pay-br-card`}
@@ -1365,7 +1442,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                             <span>{c.brCardTitle}</span>
                           </span>
                           <span className="px-2 py-0.5 rounded bg-[#08090b] border border-[#262a36] text-[10px] font-mono uppercase text-zinc-300">
-                            ATÉ 12X
+                            CARTÃO
                           </span>
                         </div>
                         <p className="text-[11px] text-zinc-400 leading-relaxed">
@@ -1373,19 +1450,19 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                         </p>
                         <div className="pt-2 border-t border-[#1e222e] flex items-center justify-between">
                           <img
-                            src="/infinitepay-logo.svg"
-                            alt="InfinitePay"
-                            className="h-4 w-auto object-contain opacity-85"
+                            src="/stripe-logo.png"
+                            alt="Stripe"
+                            className="h-4 w-auto object-contain brightness-0 invert opacity-85"
                           />
                           <span className="text-[10px] font-mono text-zinc-400">
-                            Checkout Seguro
+                            Na Página
                           </span>
                         </div>
                       </label>
                     </div>
                   </div>
                 ) : (
-                  /* International Events: Stripe Global Card + Wallets */
+                  /* International Currencies: Stripe Global Card + Wallets */
                   <div className="p-4 sm:p-5 rounded-xl bg-gradient-to-tr from-black to-[#151720] border border-white/50 space-y-3">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
@@ -1412,7 +1489,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
             <aside className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
               <div className="bg-gradient-to-b from-[#0b0c11] to-[#08090b] border border-[#1e222e] rounded-2xl overflow-hidden shadow-2xl">
                 {/* Boarding-Pass Top Header */}
-                <div className="dg-parede-queimada border-b border-[#1e222e] px-6 pt-6 pb-5 text-center">
+                <div className="dg-parede-queimada border-b border-[#1e222e] px-6 max-md:px-4 pt-6 pb-5 text-center">
                   <img
                     src="/dg-com-br.png"
                     alt="Digital Garage"
@@ -1435,7 +1512,7 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                 </div>
 
                 {/* Boarding-Pass Body */}
-                <div className="px-6 pt-5 pb-6 space-y-4">
+                <div className="px-6 max-md:px-4 pt-5 pb-6 space-y-4">
                   {/* Date & Venue Mini Grid */}
                   <div className="grid grid-cols-2 gap-2.5 text-xs">
                     <div className="bg-[#151720] p-3 rounded-xl border border-[#1e222e]">
@@ -1489,9 +1566,9 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
 
                   {/* Perforated Boarding-Pass Divider (matches TicketPassModal.tsx) */}
                   <div className="relative py-1.5 flex items-center" aria-hidden="true">
-                    <div className="w-5 h-5 rounded-full bg-[#08090b] border border-[#1e222e] -ml-9 shrink-0" />
+                    <div className="w-5 h-5 rounded-full bg-[#08090b] border border-[#1e222e] -ml-9 max-md:-ml-7 shrink-0" />
                     <div className="w-full border-t border-dashed border-[#1e222e]" />
-                    <div className="w-5 h-5 rounded-full bg-[#08090b] border border-[#1e222e] -mr-9 shrink-0" />
+                    <div className="w-5 h-5 rounded-full bg-[#08090b] border border-[#1e222e] -mr-9 max-md:-mr-7 shrink-0" />
                   </div>
 
                   {/* Monochrome Coupon Input */}
@@ -1549,23 +1626,25 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                   )}
 
                   {/* Signature Editorial Primary Submit Button */}
-                  <button
-                    type="submit"
-                    disabled={loading || !selectedTier}
-                    className={primaryEditorialBtnClass}
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-                        <span>{t.processing}</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>{payButtonLabel}</span>
-                        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      </>
-                    )}
-                  </button>
+                  {!hasLiveStripeIntent && !isDemoOrderPending && (
+                    <button
+                      type="submit"
+                      disabled={loading || !selectedTier}
+                      className={primaryEditorialBtnClass}
+                    >
+                      {loading ? (
+                        <>
+                          <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                          <span>{t.processing}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>{payButtonLabel}</span>
+                          <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        </>
+                      )}
+                    </button>
+                  )}
 
                   {/* Monochrome Gateway Trust Strip */}
                   <div className="pt-3 border-t border-[#1e222e] flex items-center justify-between gap-3">
@@ -1576,141 +1655,40 @@ export const ClientCheckout: React.FC<ClientCheckoutProps> = ({
                       </span>
                     </span>
 
-                    {isUsingBrl ? (
-                      <img
-                        src="/infinitepay-logo.svg"
-                        alt="InfinitePay"
-                        className="h-4 w-auto object-contain opacity-90"
-                      />
-                    ) : (
-                      <img
-                        src="/stripe-logo.png"
-                        alt="Stripe"
-                        className="h-4 w-auto object-contain brightness-0 invert opacity-90"
-                      />
-                    )}
+                    <img
+                      src="/stripe-logo.png"
+                      alt="Stripe"
+                      className="h-4 w-auto object-contain brightness-0 invert opacity-90"
+                    />
                   </div>
                 </div>
               </div>
-
-              {/* Inline Monochrome PIX InfinitePay Panel (when PIX QR is generated inline) */}
-              {orderResult &&
-                (orderResult.payment_details?.pix_qr_code_base64 ||
-                  orderResult.payment_details?.pix_copy_paste) && (
-                  <div
-                    role="status"
-                    className="bg-gradient-to-b from-[#0b0c11] to-[#08090b] p-6 rounded-2xl border border-white/40 shadow-2xl space-y-4"
-                  >
-                    <div className="text-center space-y-1">
-                      <p className="font-markazi text-xl text-zinc-300 leading-none">
-                        {c.pixReadyBadge}
-                      </p>
-                      <h3 className="font-righteous text-lg text-white pt-1">
-                        {c.pixReadyTitle}
-                      </h3>
-                      <p className="text-xs text-zinc-400">{t.pixInstruction}</p>
-                    </div>
-
-                    {orderResult.payment_details?.pix_qr_code_base64 && (
-                      <div className="flex justify-center py-2">
-                        <img
-                          src={orderResult.payment_details.pix_qr_code_base64}
-                          alt="QR Code PIX InfinitePay"
-                          className="w-44 h-44 rounded-xl border-4 border-white bg-white shadow-lg"
-                        />
-                      </div>
-                    )}
-
-                    {orderResult.payment_details?.pix_copy_paste && (
-                      <div className="space-y-2.5">
-                        <label
-                          htmlFor={`${uid}-pix-payload`}
-                          className="visually-hidden"
-                        >
-                          Código PIX Copia e Cola
-                        </label>
-                        <input
-                          id={`${uid}-pix-payload`}
-                          type="text"
-                          readOnly
-                          value={orderResult.payment_details.pix_copy_paste}
-                          className="w-full bg-[#08090b] border border-[#262a36] rounded-md px-3 py-2.5 text-[11px] font-mono text-zinc-300 select-all"
-                        />
-                        <button
-                          type="button"
-                          onClick={copyPixToClipboard}
-                          className="w-full py-3 bg-white hover:bg-zinc-200 text-[#08090b] font-bold rounded-md text-xs uppercase tracking-wider transition inline-flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          {copiedPix ? (
-                            <Check className="w-4 h-4" aria-hidden="true" />
-                          ) : (
-                            <Copy className="w-4 h-4" aria-hidden="true" />
-                          )}
-                          <span>{copiedPix ? t.pixCopied : t.copyPix}</span>
-                        </button>
-                      </div>
-                    )}
-
-                    <div className="pt-2 border-t border-[#1e222e] flex flex-col gap-2">
-                      {orderResult.payment_details?.checkout_url && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const url = orderResult.payment_details.checkout_url as string;
-                            if (url.startsWith(window.location.origin)) {
-                              navigate(url.replace(window.location.origin, ''));
-                            } else {
-                              window.open(url, '_blank', 'noopener,noreferrer');
-                            }
-                          }}
-                          className={`${secondaryMonoBtnClass} w-full`}
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>{c.openHostedCheckout}</span>
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => setShowPassModal(true)}
-                        className="font-markazi text-xl underline underline-offset-4 decoration-zinc-700 hover:decoration-white text-zinc-300 hover:text-white transition text-center py-1 cursor-pointer"
-                      >
-                        {c.viewIssuedPass} (#{orderResult.order_code})
-                      </button>
-                    </div>
-                  </div>
-                )}
             </aside>
           </form>
         </main>
       )}
 
       {/* Footer matching Criar Evento & LandingPage */}
-      <footer className="mt-auto bg-[#050608] border-t border-[#1e222e] py-8 sm:py-10 px-6 sm:px-10 lg:px-12">
+      <footer className="mt-auto bg-[#050608] border-t border-[#1e222e] py-8 sm:py-10 px-6 sm:px-10 lg:px-12 max-md:px-4 max-md:py-6">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 max-md:flex-wrap max-md:gap-2.5">
             <img
               src="/dg-com-br.png"
               alt="Digital Garage"
-              className="h-11 sm:h-12 w-auto object-contain"
+              className="h-11 sm:h-12 max-md:h-8 w-auto object-contain"
             />
-            <span className="text-zinc-500 text-3xl sm:text-4xl font-[100]" aria-hidden="true">
+            <span className="text-zinc-500 text-3xl sm:text-4xl max-md:text-2xl font-[100]" aria-hidden="true">
               |
             </span>
-            <span className="font-markazi text-zinc-300 text-xl sm:text-2xl pt-1">
+            <span className="font-markazi text-zinc-300 text-xl sm:text-2xl max-md:text-lg pt-1 max-md:pt-0">
               A Plataforma do GearHead
             </span>
           </div>
 
           <div className="flex items-center gap-7">
             <img
-              src="/infinitepay-logo.svg"
-              alt="InfinitePay — Eventos no Brasil"
-              className="h-6 w-auto object-contain opacity-85"
-            />
-            <img
               src="/stripe-logo.png"
-              alt="Stripe — International Events"
+              alt="Stripe — On-Page Checkout (PIX, Card, Apple Pay & Google Pay)"
               className="h-6 w-auto object-contain brightness-0 invert opacity-85"
             />
           </div>

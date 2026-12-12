@@ -116,8 +116,8 @@ export const EventConfigModal: React.FC<EventConfigModalProps> = ({ currentLang,
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-[#0f1117] border border-[#1e222e] rounded-2xl shadow-2xl overflow-hidden animate-fadeIn my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 max-md:items-start max-md:p-3 bg-black/85 backdrop-blur-md overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-[#0f1117] border border-[#1e222e] rounded-2xl shadow-2xl overflow-hidden animate-fadeIn my-8 max-md:my-2">
         
         {/* Header */}
         <div className="bg-[#151720] border-b border-[#1e222e] p-4 flex items-center justify-between">
@@ -131,7 +131,7 @@ export const EventConfigModal: React.FC<EventConfigModalProps> = ({ currentLang,
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-6 max-md:p-4 space-y-5 max-h-[80vh] overflow-y-auto">
           {successMsg ? (
             <div className="bg-emerald-500/10 border border-emerald-500/30 p-6 rounded-2xl text-center space-y-4 animate-fadeIn">
               <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
@@ -214,7 +214,7 @@ export const EventConfigModal: React.FC<EventConfigModalProps> = ({ currentLang,
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-3">
                   <div>
                     <label className="text-xs font-bold text-zinc-300 block mb-1">Data do Evento *</label>
                     <input
@@ -237,7 +237,7 @@ export const EventConfigModal: React.FC<EventConfigModalProps> = ({ currentLang,
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 max-sm:grid-cols-1 gap-3">
                   <div>
                     <label className="text-xs font-bold text-zinc-300 block mb-1">Local do Evento *</label>
                     <input
@@ -329,7 +329,7 @@ export const EventConfigModal: React.FC<EventConfigModalProps> = ({ currentLang,
                         />
                       </div>
 
-                      <div className="grid grid-cols-4 gap-2">
+                      <div className="grid grid-cols-4 max-sm:grid-cols-2 gap-2">
                         <div>
                           <label className="text-[10px] text-zinc-400 block mb-1">Preço R$</label>
                           <input
